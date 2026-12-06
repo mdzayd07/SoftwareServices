@@ -29,7 +29,7 @@ public class PublicContentController {
     public List<Map<String,Object>> faqs() { return db.queryForList("SELECT question,answer FROM faq WHERE status='PUBLISHED' ORDER BY sort_order,question"); }
 
     @GetMapping("/site-settings")
-    public List<Map<String,Object>> siteSettings() { return db.queryForList("SELECT setting_key,setting_value FROM site_setting WHERE setting_key IN ('contact.email','contact.phone','contact.responseExpectation','social.whatsapp','site.name') ORDER BY setting_key"); }
+    public List<Map<String,Object>> siteSettings() { return db.queryForList("SELECT setting_key,setting_value FROM site_setting WHERE setting_key IN ('contact.email','contact.responseExpectation','social.whatsapp','site.name') ORDER BY setting_key"); }
 
     @GetMapping("/articles/{slug}")
     public Map<String,Object> article(@PathVariable String slug) { return one("SELECT slug,title,excerpt,body,author_display_name,topic,seo_title,seo_description,published_at FROM article_content WHERE slug=? AND status='PUBLISHED'", slug); }
