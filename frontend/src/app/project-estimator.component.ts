@@ -634,7 +634,100 @@ interface FeatureModuleOption {
     }
     @media (max-width: 640px) {
       .estimator-container {
-        padding: 1.5rem 1rem;
+        padding: 1.15rem 0.9rem;
+        margin: 1.25rem 0;
+        border-radius: 12px;
+      }
+      .estimator-header {
+        margin-bottom: 1.25rem;
+      }
+      .estimator-header h2 {
+        font-size: 1.55rem;
+        line-height: 1.2;
+      }
+      .estimator-subtitle {
+        font-size: 0.9rem;
+      }
+      .estimator-stepper {
+        justify-content: flex-start;
+        gap: 0.15rem;
+        margin-bottom: 1.25rem;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 0.35rem;
+      }
+      .step-btn {
+        flex-shrink: 0;
+        gap: 0.3rem;
+        padding: 0.3rem 0.45rem;
+        font-size: 0.78rem;
+      }
+      .step-circle {
+        width: 24px;
+        height: 24px;
+        font-size: 0.75rem;
+      }
+      .step-line {
+        flex: 0 0 12px;
+        width: 12px;
+      }
+      .step-title {
+        font-size: 1.12rem;
+        margin-bottom: 0.9rem;
+      }
+      .options-grid:not(.features-grid) {
+        display: flex;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.7rem;
+        padding: 0.1rem 0.1rem 0.75rem;
+        margin-bottom: 1rem;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(56, 189, 248, 0.55) rgba(255, 255, 255, 0.08);
+      }
+      .options-grid:not(.features-grid) .option-card {
+        flex: 0 0 84%;
+        max-width: 300px;
+        scroll-snap-align: start;
+        padding: 1rem;
+      }
+      .option-icon {
+        font-size: 1.5rem;
+        margin-bottom: 0.45rem;
+      }
+      .option-card h4 {
+        font-size: 1rem;
+      }
+      .option-card p {
+        font-size: 0.82rem;
+        margin-bottom: 0.7rem;
+      }
+      .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+        margin-bottom: 1rem;
+      }
+      .features-grid .feature-card {
+        padding: 0.7rem;
+        gap: 0.55rem;
+      }
+      .feature-copy {
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        font-size: 0.78rem;
+      }
+      .step-nav-actions {
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .step-nav-actions .button {
+        max-width: 100%;
+        white-space: normal;
+      }
+      .step-nav-actions > * {
+        min-width: 0;
       }
       .estimate-result-banner {
         flex-direction: column;

@@ -41,9 +41,6 @@ import { SiteSettingsService } from './site-settings.service';
           <a [href]="settings.whatsappUrl" target="_blank" rel="noopener noreferrer" class="pill-btn-whatsapp">
             Chat on WhatsApp
           </a>
-          <a [href]="'tel:' + settings.phone.replaceAll(' ', '')" class="pill-btn-call">
-            Call Us Now →
-          </a>
         </div>
       </div>
     </section>
@@ -72,21 +69,7 @@ import { SiteSettingsService } from './site-settings.service';
                 </div>
               </a>
 
-              <!-- Card 2: Call Us -->
-              <a [href]="'tel:' + settings.phone.replaceAll(' ', '')" class="cp-card">
-                <div class="cp-icon green" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                  </svg>
-                </div>
-                <div class="cp-info">
-                  <span class="cp-label">CALL US</span>
-                  <span class="cp-value">{{ settings.phone }}</span>
-                  <span class="cp-sub">Mon–Sat: 9:00 AM – 7:00 PM</span>
-                </div>
-              </a>
-
-              <!-- Card 3: WhatsApp -->
+              <!-- Card 2: WhatsApp -->
               <a [href]="settings.whatsappUrl" target="_blank" rel="noopener noreferrer" class="cp-card cp-card-wa">
                 <div class="cp-icon wa" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="currentColor">
@@ -95,7 +78,7 @@ import { SiteSettingsService } from './site-settings.service';
                 </div>
                 <div class="cp-info">
                   <span class="cp-label">WHATSAPP</span>
-                  <span class="cp-value">{{ settings.phone }}</span>
+                  <span class="cp-value">Start a direct chat</span>
                   <span class="cp-sub">Fastest way to reach us</span>
                 </div>
               </a>
@@ -135,9 +118,6 @@ import { SiteSettingsService } from './site-settings.service';
             <div class="cp-social-row">
               <a [href]="settings.whatsappUrl" target="_blank" rel="noopener noreferrer" class="cp-soc-btn">
                 <span>💬</span> WhatsApp Direct
-              </a>
-              <a [href]="'tel:' + settings.phone.replaceAll(' ', '')" class="cp-soc-btn">
-                <span>📞</span> Quick Call
               </a>
             </div>
 

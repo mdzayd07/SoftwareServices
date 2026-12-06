@@ -17,8 +17,6 @@ spring:
     enabled: true
   jackson:
     time-zone: Asia/Kolkata
-    serialization:
-      write-dates-as-timestamps: false
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:25}
@@ -27,6 +25,9 @@ spring:
     properties:
       mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
       mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: ${MAIL_SMTP_CONNECTION_TIMEOUT:5000}
+      mail.smtp.timeout: ${MAIL_SMTP_TIMEOUT:5000}
+      mail.smtp.writetimeout: ${MAIL_SMTP_WRITE_TIMEOUT:5000}
     from: ${MAIL_FROM:no-reply@localhost}
 
 server:
@@ -36,6 +37,9 @@ server:
     include-stacktrace: never
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:

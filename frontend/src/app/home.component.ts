@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProjectEstimatorComponent } from './project-estimator.component';
 import { caseStudyDrafts, packagedTiers, serviceDrafts } from './content-drafts';
+import { ProjectEstimatorComponent } from './project-estimator.component';
 import { SiteSettingsService } from './site-settings.service';
 
 @Component({
@@ -27,7 +27,7 @@ import { SiteSettingsService } from './site-settings.service';
 
           <!-- Direct Hero Action Pill Buttons -->
           <div class="hero-actions">
-            <a class="hero-pill-primary" href="#estimator">
+            <a class="hero-pill-primary" routerLink="/pricing" fragment="estimator">
               Calculate Project Cost &amp; Scope <span aria-hidden="true">↓</span>
             </a>
             <a class="hero-pill-whatsapp" [href]="settings.whatsappUrl" target="_blank" rel="noopener noreferrer">
@@ -68,7 +68,7 @@ import { SiteSettingsService } from './site-settings.service';
             <span>CAPACITY STATUS</span>
             <span class="panel-badge-avail">Q4 SLOTS OPEN</span>
           </div>
-          
+
           <div class="panel-row">
             <span class="panel-label">Primary Stack</span>
             <div class="panel-stack-tags">
@@ -82,7 +82,7 @@ import { SiteSettingsService } from './site-settings.service';
             <span class="panel-label">Design Rigor</span>
             <strong class="panel-value">HLD &amp; LLD Blueprints First</strong>
           </div>
-          
+
           <div class="panel-row">
             <span class="panel-label">Cloud &amp; DevOps</span>
             <div class="panel-stack-tags">
@@ -91,17 +91,17 @@ import { SiteSettingsService } from './site-settings.service';
               <span class="tech-tag">PostgreSQL</span>
             </div>
           </div>
-          
+
           <div class="panel-row">
             <span class="panel-label">Delivery Model</span>
             <strong class="panel-value">Fixed-Scope MVP · Monthly Pod</strong>
           </div>
-          
+
           <div class="panel-row">
             <span class="panel-label">Typical Turnaround</span>
             <strong class="panel-value">3 to 6 Weeks to Production</strong>
           </div>
-          
+
           <div class="panel-highlight-box">
             <p>🎯 <strong>Free 30-Minute Architecture Review:</strong> Discuss database schema, tech stack trade-offs, and fixed milestone pricing with our technical lead.</p>
           </div>
@@ -132,19 +132,30 @@ import { SiteSettingsService } from './site-settings.service';
 
       <div class="service-grid">
         @for (service of services; track service.slug) {
-          <article class="service-card modern-service-card">
+          <article class="service-card modern-service-card" [class.mobile-featured-service]="isMobileFeaturedService(service.slug)">
             <div class="card-header-row">
               <span class="card-category-tag">{{ service.category }}</span>
               <span class="card-est-badge">{{ service.timeline }}</span>
             </div>
             <h3>{{ service.title }}</h3>
             <p class="card-tagline">{{ service.tagline }}</p>
-            <p class="card-problem">{{ service.problem }}</p>
-            <ul class="card-feature-list">
-              @for (feat of service.features.slice(0, 3); track feat) {
-                <li><span class="check-icon">✓</span> {{ feat }}</li>
-              }
-            </ul>
+            <button
+              type="button"
+              class="mobile-expand-toggle"
+              [attr.aria-expanded]="isServiceExpanded(service.slug)"
+              [attr.aria-controls]="'service-details-' + service.slug"
+              (click)="toggleServiceDetails(service.slug)">
+              {{ isServiceExpanded(service.slug) ? 'Hide service details' : 'What’s included' }}
+              <span aria-hidden="true">{{ isServiceExpanded(service.slug) ? '−' : '+' }}</span>
+            </button>
+            <div class="mobile-service-details" [class.mobile-expanded]="isServiceExpanded(service.slug)" [id]="'service-details-' + service.slug">
+              <p class="card-problem">{{ service.problem }}</p>
+              <ul class="card-feature-list">
+                @for (feat of service.features.slice(0, 3); track feat) {
+                  <li><span class="check-icon">✓</span> {{ feat }}</li>
+                }
+              </ul>
+            </div>
             <div class="card-bottom-action">
               <span class="service-price-hint">From {{ service.estimatedBudget }}</span>
               <a [routerLink]="['/services', service.slug]" class="service-link">View Details <span aria-hidden="true">&rarr;</span></a>
@@ -175,13 +186,24 @@ import { SiteSettingsService } from './site-settings.service';
             <p class="price-unit">{{ tier.duration }} · 40/40/20 milestone billing</p>
             <p class="tier-tagline">{{ tier.tagline }}</p>
 
-            <div class="tier-deliverables">
-              <strong>Key Deliverables:</strong>
-              <ul>
-                @for (d of tier.deliverables; track d) {
-                  <li>✓ {{ d }}</li>
-                }
-              </ul>
+            <button
+              type="button"
+              class="mobile-expand-toggle"
+              [attr.aria-expanded]="isTierExpanded(tier.id)"
+              [attr.aria-controls]="'tier-details-' + tier.id"
+              (click)="toggleTierDetails(tier.id)">
+              {{ isTierExpanded(tier.id) ? 'Hide deliverables' : 'View key deliverables' }}
+              <span aria-hidden="true">{{ isTierExpanded(tier.id) ? '−' : '+' }}</span>
+            </button>
+            <div class="mobile-tier-details" [class.mobile-expanded]="isTierExpanded(tier.id)" [id]="'tier-details-' + tier.id">
+              <div class="tier-deliverables">
+                <strong>Key Deliverables:</strong>
+                <ul>
+                  @for (d of tier.deliverables; track d) {
+                    <li>✓ {{ d }}</li>
+                  }
+                </ul>
+              </div>
             </div>
 
             <a class="button tier-cta-btn" routerLink="/contact" [queryParams]="{ package: tier.id }">
@@ -193,6 +215,14 @@ import { SiteSettingsService } from './site-settings.service';
       <p class="pricing-footnote">
         * Estimates in INR. All fixed projects include source code handover, deployment scripts, and a 30-day post-launch warranty.
       </p>
+    </section>
+
+    <section class="mobile-home-links" aria-labelledby="mobile-home-heading">
+      <h2 id="mobile-home-heading">What would you like to do?</h2>
+      <a routerLink="/services">Browse services <span aria-hidden="true">→</span></a>
+      <a routerLink="/pricing">View pricing <span aria-hidden="true">→</span></a>
+      <a routerLink="/pricing" fragment="estimator">Estimate project cost <span aria-hidden="true">→</span></a>
+      <a routerLink="/contact">Contact the team <span aria-hidden="true">→</span></a>
     </section>
 
     <!-- Engineering Craftsmanship & Architectural Rigor Section -->
@@ -335,7 +365,7 @@ import { SiteSettingsService } from './site-settings.service';
             <h3>We Speak Plain Business Language, Not Confusing Tech Jargon</h3>
             <p>You don't need a computer science degree to build software with us. We translate complex engineering decisions into clear business impacts: cost, security, speed, and return on investment.</p>
           </div>
-          
+
           <!-- Mini Chat / Support Preview Widget -->
           <div class="bento-chat-widget">
             <div class="chat-widget-header">
@@ -423,27 +453,38 @@ import { SiteSettingsService } from './site-settings.service';
 
       <div class="case-study-grid">
         @for (study of caseStudies; track study.slug) {
-          <article class="case-study-card">
+          <article class="case-study-card" [class.mobile-expanded]="isCaseStudyExpanded(study.slug)" [class.mobile-featured-case-study]="study.slug === 'restaurant-pos-saas'">
             <div class="case-study-meta">
               <span class="industry-tag">{{ study.industry }}</span>
               <span class="metric-badge">{{ study.metric }}</span>
             </div>
             <h3>{{ study.title }}</h3>
             <p class="case-study-summary">{{ study.summary }}</p>
-            
-            <div class="case-study-outcomes">
-              <strong>Measurable Outcomes:</strong>
-              <ul>
-                @for (outcome of study.keyOutcomes; track outcome) {
-                  <li>✓ {{ outcome }}</li>
-                }
-              </ul>
-            </div>
 
-            <div class="case-study-stack">
-              @for (tech of study.stack; track tech) {
-                <span class="stack-badge">{{ tech }}</span>
-              }
+            <button
+              type="button"
+              class="mobile-expand-toggle"
+              [attr.aria-expanded]="isCaseStudyExpanded(study.slug)"
+              [attr.aria-controls]="'case-details-' + study.slug"
+              (click)="toggleCaseStudyDetails(study.slug)">
+              {{ isCaseStudyExpanded(study.slug) ? 'Hide project details' : 'Outcomes and technology' }}
+              <span aria-hidden="true">{{ isCaseStudyExpanded(study.slug) ? '−' : '+' }}</span>
+            </button>
+            <div class="mobile-case-details" [class.mobile-expanded]="isCaseStudyExpanded(study.slug)" [id]="'case-details-' + study.slug">
+              <div class="case-study-outcomes">
+                <strong>Measurable Outcomes:</strong>
+                <ul>
+                  @for (outcome of study.keyOutcomes; track outcome) {
+                    <li>✓ {{ outcome }}</li>
+                  }
+                </ul>
+              </div>
+
+              <div class="case-study-stack">
+                @for (tech of study.stack; track tech) {
+                  <span class="stack-badge">{{ tech }}</span>
+                }
+              </div>
             </div>
 
             <div class="case-study-actions">
@@ -1495,6 +1536,10 @@ import { SiteSettingsService } from './site-settings.service';
       font-size: 0.85rem;
       margin-top: 1.25rem;
     }
+    .mobile-expand-toggle,
+    .mobile-home-links {
+      display: none;
+    }
     @media (max-width: 960px) {
       .craftsmanship-grid {
         grid-template-columns: 1fr;
@@ -1518,6 +1563,399 @@ import { SiteSettingsService } from './site-settings.service';
       .hero-guarantees-grid {
         grid-template-columns: 1fr;
       }
+
+      .home-hero-section {
+        padding-top: 0;
+      }
+
+      .home-hero {
+        padding: 2.25rem 1.15rem 2rem;
+        gap: 1.25rem;
+      }
+
+      .hero-top-badge {
+        max-width: 100%;
+        font-size: 0.62rem;
+        letter-spacing: 0.06em;
+        line-height: 1.4;
+        padding: 0.35rem 0.65rem;
+        margin-bottom: 1rem;
+      }
+
+      .hero-main-title {
+        font-size: clamp(2rem, 9vw, 2.65rem);
+        line-height: 1.08;
+        margin-bottom: 0.85rem;
+      }
+
+      .hero-copy .intro {
+        font-size: 0.98rem;
+        line-height: 1.5;
+        margin-bottom: 0.75rem;
+      }
+
+      .hero-actions {
+        gap: 0.7rem;
+        margin: 1.1rem 0;
+      }
+
+      .hero-pill-primary,
+      .hero-pill-whatsapp {
+        width: 100%;
+        justify-content: center;
+        padding: 0.78rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .hero-trust-strip {
+        gap: 0.45rem;
+        margin-top: 1.1rem;
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+      }
+
+      .trust-strip-item {
+        gap: 0;
+      }
+
+      .trust-strip-primary {
+        align-items: center;
+        gap: 0.45rem;
+        flex-wrap: nowrap;
+      }
+
+      .trust-metric {
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+
+      .trust-title {
+        font-size: 0.78rem;
+      }
+
+      .trust-sub {
+        display: none;
+      }
+
+      .hero-panel {
+        display: none;
+      }
+
+      site-project-estimator,
+      .pricing-section {
+        display: none;
+      }
+
+      .panel-topline {
+        margin-bottom: 0.6rem;
+      }
+
+      .panel-row {
+        display: block;
+        padding: 0.55rem 0;
+      }
+
+      .panel-label {
+        display: block;
+        margin-bottom: 0.15rem;
+        font-size: 0.72rem;
+      }
+
+      .panel-stack-tags {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .panel-value {
+        display: block;
+        text-align: left;
+      }
+
+      .panel-highlight-box {
+        margin-top: 0.85rem;
+        padding: 0.8rem;
+      }
+
+      .hero-curve-separator {
+        height: 28px;
+      }
+
+      .mobile-expand-toggle {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin: 0.35rem 0 0.75rem;
+        padding: 0.65rem 0;
+        border: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: transparent;
+        color: #7dd3fc;
+        font: inherit;
+        font-size: 0.86rem;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .mobile-expand-toggle span {
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+
+      .mobile-service-details:not(.mobile-expanded),
+      .mobile-tier-details:not(.mobile-expanded),
+      .mobile-case-details:not(.mobile-expanded) {
+        display: none;
+      }
+
+      .mobile-service-details .card-problem {
+        margin: 0 0 0.75rem;
+      }
+
+      .mobile-service-details .card-feature-list,
+      .mobile-tier-details .tier-deliverables {
+        margin-bottom: 0.9rem;
+      }
+
+      .mobile-home-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+        padding: 1.15rem;
+        background: #0f172a;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .mobile-home-links h2 {
+        grid-column: 1 / -1;
+        margin: 0 0 0.2rem;
+        font-size: 1.05rem;
+      }
+
+      .mobile-home-links a {
+        display: flex;
+        min-height: 3.5rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.035);
+        color: #bae6fd;
+        font-size: 0.8rem;
+        font-weight: 650;
+        text-decoration: none;
+      }
+
+      .mobile-home-links a span {
+        color: #38bdf8;
+      }
+
+      /* Keep full card content available without stacking every card vertically. */
+      .service-grid,
+      .pricing-grid,
+      .craftsmanship-grid,
+      .why-choose-pillars-grid,
+      .case-study-grid {
+        display: flex;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.85rem;
+        padding: 0.1rem 0.1rem 0.85rem;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(56, 189, 248, 0.55) rgba(255, 255, 255, 0.08);
+      }
+
+      .service-card,
+      .price-card,
+      .craftsmanship-card,
+      .why-pillar-card,
+      .case-study-card {
+        flex: 0 0 min(88%, 360px);
+        max-width: min(88%, 360px);
+        scroll-snap-align: start;
+        padding: 1.2rem;
+      }
+
+      .service-card {
+        min-height: 0;
+      }
+
+      .service-card:not(.mobile-featured-service) {
+        display: none;
+      }
+
+      .card-feature-list,
+      .tier-deliverables {
+        margin-bottom: 0.9rem;
+      }
+
+      .pricing-footnote {
+        margin-top: 0.8rem;
+        text-align: left;
+      }
+
+      .engineering-craftsmanship-section {
+        display: none;
+      }
+
+      .engineering-craftsmanship-section .text-center-heading,
+      .why-choose-home-section .text-center-heading {
+        margin-bottom: 1.25rem;
+      }
+
+      .engineering-craftsmanship-section .text-center-heading h2,
+      .why-choose-home-section .text-center-heading h2 {
+        font-size: 1.75rem;
+      }
+
+      .craftsmanship-grid {
+        margin-bottom: 1.25rem;
+      }
+
+      .craftsmanship-card h3 {
+        font-size: 1.12rem;
+      }
+
+      .craft-desc {
+        margin-bottom: 0.85rem;
+      }
+
+      .bento-sprint-widget,
+      .bento-timeline-widget,
+      .bento-chat-widget {
+        display: none;
+      }
+
+      .craft-points {
+        gap: 0.35rem;
+        margin-bottom: 0.9rem;
+      }
+
+      .plain-language-banner {
+        padding: 1.15rem;
+        gap: 1rem;
+      }
+
+      .banner-left {
+        display: grid;
+        grid-template-columns: 2rem minmax(0, 1fr);
+        align-items: start;
+        gap: 0.65rem;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .banner-left > div {
+        min-width: 0;
+      }
+
+      .banner-left h3 {
+        font-size: 1.05rem;
+      }
+
+      .banner-right,
+      .banner-cta {
+        width: 100%;
+        white-space: normal;
+        text-align: center;
+      }
+
+      .why-choose-home-section {
+        display: none;
+      }
+
+      .case-study-card {
+        height: auto;
+      }
+
+      .case-study-grid {
+        display: block;
+        overflow: visible;
+        padding: 0;
+      }
+
+      .case-study-card:not(.mobile-featured-case-study) {
+        display: none;
+      }
+
+      .case-study-card.mobile-featured-case-study {
+        width: 100%;
+        max-width: none;
+      }
+
+      .case-study-summary {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+      }
+
+      .case-study-card.mobile-expanded .case-study-summary {
+        display: block;
+      }
+
+      .case-study-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .cs-quick-btn {
+        justify-content: center;
+      }
+
+      .home-approach {
+        display: block;
+        padding: 2.5rem 1.15rem;
+      }
+
+      .home-approach .section-heading {
+        margin-bottom: 1.25rem;
+      }
+
+      .home-approach .approach-steps {
+        display: flex;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.75rem;
+        padding: 0.1rem 0.1rem 0.75rem;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(56, 189, 248, 0.55) rgba(255, 255, 255, 0.08);
+      }
+
+      .home-approach .approach-steps article {
+        flex: 0 0 min(84%, 320px);
+        scroll-snap-align: start;
+        padding: 1rem;
+      }
+
+      .home-approach .approach-steps h3 {
+        font-size: 0.95rem;
+      }
+
+      .home-approach .approach-steps p {
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+
+      .final-cta-actions {
+        display: grid;
+        gap: 0.65rem;
+        margin-top: 1.1rem;
+      }
+
+      .final-cta-actions .button {
+        width: 100%;
+      }
     }
   `]
 })
@@ -1526,4 +1964,43 @@ export class HomeComponent {
   readonly services = serviceDrafts;
   readonly tiers = packagedTiers;
   readonly caseStudies = caseStudyDrafts;
+  private readonly expandedServices = new Set<string>();
+  private readonly expandedTiers = new Set<string>();
+  private readonly expandedCaseStudies = new Set<string>();
+
+  isMobileFeaturedService(slug: string): boolean {
+    return ['custom-software-development', 'saas-development', 'spring-boot-apis'].includes(slug);
+  }
+
+  isServiceExpanded(slug: string): boolean {
+    return this.expandedServices.has(slug);
+  }
+
+  toggleServiceDetails(slug: string): void {
+    this.toggleExpanded(this.expandedServices, slug);
+  }
+
+  isTierExpanded(id: string): boolean {
+    return this.expandedTiers.has(id);
+  }
+
+  toggleTierDetails(id: string): void {
+    this.toggleExpanded(this.expandedTiers, id);
+  }
+
+  isCaseStudyExpanded(slug: string): boolean {
+    return this.expandedCaseStudies.has(slug);
+  }
+
+  toggleCaseStudyDetails(slug: string): void {
+    this.toggleExpanded(this.expandedCaseStudies, slug);
+  }
+
+  private toggleExpanded(expanded: Set<string>, key: string): void {
+    if (expanded.has(key)) {
+      expanded.delete(key);
+    } else {
+      expanded.add(key);
+    }
+  }
 }

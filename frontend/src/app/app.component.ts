@@ -16,8 +16,6 @@ import { SiteSettingsService } from './site-settings.service';
         </div>
         <div class="top-actions">
           <a [href]="settings.whatsappUrl" target="_blank" rel="noopener noreferrer" class="top-link">💬 WhatsApp Direct</a>
-          <span class="top-sep">·</span>
-          <a [href]="'tel:' + settings.phone.replaceAll(' ', '')" class="top-link">📞 {{ settings.phone }}</a>
         </div>
       </div>
     </div>
@@ -115,7 +113,6 @@ import { SiteSettingsService } from './site-settings.service';
           </p>
           <div class="footer-contact-info">
             <a [href]="'mailto:' + settings.email">{{ settings.email }}</a>
-            <a [href]="'tel:' + settings.phone.replaceAll(' ', '')">{{ settings.phone }}</a>
           </div>
         </div>
 
@@ -315,11 +312,39 @@ import { SiteSettingsService } from './site-settings.service';
     }
     @media (max-width: 600px) {
       .footer-top-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem 0.85rem;
+      }
+      .footer-brand-col {
+        grid-column: 1 / -1;
+      }
+      .footer-col {
+        min-width: 0;
+        gap: 0.45rem;
+      }
+      .footer-col a,
+      .footer-col span {
+        overflow-wrap: anywhere;
+        font-size: 0.78rem;
+      }
+      .mobile-nav-drawer {
+        padding: 0.75rem 1.15rem 1rem;
+        gap: 0.15rem;
+        max-height: calc(100dvh - 76px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .mobile-nav-drawer a {
+        padding: 0.48rem 0;
+        font-size: 0.95rem;
       }
       .footer-bottom-row {
         flex-direction: column;
         align-items: flex-start;
+      }
+      .footer-legal-links {
+        flex-wrap: wrap;
+        gap: 0.65rem 1rem;
       }
     }
   `]
