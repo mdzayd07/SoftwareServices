@@ -9,6 +9,12 @@ export class SiteSettingsService {
   siteName='Northline Software';
   responseExpectation='';
   private readonly platform=inject(PLATFORM_ID);
+  buildWhatsAppUrl(customMessage?: string): string {
+    if (!customMessage) return this.whatsappUrl;
+    const base = this.whatsappUrl.split('?')[0];
+    return `${base}?text=${encodeURIComponent(customMessage)}`;
+  }
+
   constructor(http:HttpClient) {
     if(!isPlatformBrowser(this.platform))return;
     http.get<Array<{setting_key:string;setting_value:string}>>('/api/v1/site-settings').subscribe({next:rows=>{

@@ -1,10 +1,12 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { forkJoin } from 'rxjs';
 import { AdminSessionService } from './admin-session.service';
+import { SiteSettingsService } from './site-settings.service';
 
-interface LeadRow { id: string; name: string; email: string; phone?: string | null; organization: string | null; project_type: string; message: string; status: string; created_at: string; }
+interface LeadRow { id: string; name: string; email: string; phone?: string | null; organization: string | null; project_type: string; timeline?: string | null; budget_range?: string | null; message: string; status: string; created_at: string; }
 interface ContentForm { id?: string; slug: string; title: string; summary: string; excerpt: string; body: string; category: string; topic: string; authorDisplayName: string; sortOrder: number; status: string; seoTitle: string; seoDescription: string; }
 interface FaqForm { id?: string; question: string; answer: string; sortOrder: number; status: string; }
 
@@ -20,8 +22,13 @@ interface FaqForm { id?: string; question: string; answer: string; sortOrder: nu
       <nav class="admin-tabs" aria-label="Admin sections"><button type="button" (click)="select('leads')" [attr.aria-pressed]="section==='leads'">Enquiries</button><button type="button" (click)="select('services')" [attr.aria-pressed]="section==='services'">Services</button><button type="button" (click)="select('articles')" [attr.aria-pressed]="section==='articles'">Articles</button><button type="button" (click)="select('faqs')" [attr.aria-pressed]="section==='faqs'">FAQs</button><button type="button" (click)="select('settings')" [attr.aria-pressed]="section==='settings'">Site settings</button></nav>
       @if (notice) { <p class="form-success" role="status">{{ notice }}</p> } @if (errorMessage) { <p class="form-error" role="alert">{{ errorMessage }}</p> }
       @if (section==='leads') {
-        @if (leads.length===0) { <div class="empty-state"><h2>No enquiries yet</h2><p>New contact form submissions will appear here.</p></div> }
-        @for (lead of leads; track lead.id) { <article class="admin-lead"><div><h2>{{ lead.name }} <span>{{ lead.status }}</span></h2><p><a [href]="'mailto:'+lead.email">{{ lead.email }}</a>@if (lead.phone) { · <a [href]="'https://wa.me/'+lead.phone.replaceAll(' ','').replaceAll('+','')" target="_blank" rel="noopener noreferrer" style="color: #22c55e; font-weight: 700;">💬 {{ lead.phone }}</a> } · {{ lead.project_type }} · {{ lead.created_at | date:'dd MMM yyyy, hh:mm a':'Asia/Kolkata' }}</p>@if (lead.organization) { <p><strong>Company:</strong> {{ lead.organization }}</p> }<p>{{ lead.message }}</p></div><label>Update status<select [ngModel]="lead.status" (ngModelChange)="updateLead(lead,$event)" [name]="'status-'+lead.id"><option>NEW</option><option>IN_REVIEW</option><option>REPLIED</option><option>QUALIFIED</option><option>CLOSED</option><option>SPAM</option></select></label></article> }
+        <div class="admin-tabs" role="group" aria-label="Filter leads by status" style="margin-bottom: 1.25rem;">
+          @for (st of ['ALL', 'NEW', 'IN_REVIEW', 'REPLIED', 'QUALIFIED', 'CLOSED', 'SPAM']; track st) {
+            <button type="button" (click)="leadStatusFilter = st" [attr.aria-pressed]="leadStatusFilter === st">{{ st }}</button>
+          }
+        </div>
+        @if (filteredLeads.length===0) { <div class="empty-state"><h2>No enquiries found</h2><p>No matching enquiries for the selected filter.</p></div> }
+        @for (lead of filteredLeads; track lead.id) { <article class="admin-lead"><div><h2>{{ lead.name }} <span>{{ lead.status }}</span></h2><p><a [href]="'mailto:'+lead.email">{{ lead.email }}</a>@if (lead.phone) { · <a [href]="'https://wa.me/'+lead.phone.replaceAll(' ','').replaceAll('+','')" target="_blank" rel="noopener noreferrer" style="color: #22c55e; font-weight: 700;">💬 {{ lead.phone }}</a> } · {{ lead.project_type }}@if (lead.budget_range) { · <strong>Budget:</strong> {{ lead.budget_range }} }@if (lead.timeline) { · <strong>Timeline:</strong> {{ lead.timeline }} } · {{ lead.created_at | date:'dd MMM yyyy, hh:mm a':'Asia/Kolkata' }}</p>@if (lead.organization) { <p><strong>Company:</strong> {{ lead.organization }}</p> }<p>{{ lead.message }}</p></div><label>Update status<select [ngModel]="lead.status" (ngModelChange)="updateLead(lead,$event)" [name]="'status-'+lead.id"><option>NEW</option><option>IN_REVIEW</option><option>REPLIED</option><option>QUALIFIED</option><option>CLOSED</option><option>SPAM</option></select></label></article> }
       } @else if (section==='services' || section==='articles') {
         <div class="admin-content-grid"><section><div class="admin-list-heading"><h2>{{ section==='services' ? 'Services' : 'Articles' }}</h2><button class="plain-button" type="button" (click)="newContent()">New draft</button></div>
           @for (item of contentItems; track item['id']) { <button class="admin-content-item" type="button" (click)="edit(item)"><strong>{{ item['title'] }}</strong><span>{{ item['status'] }} · {{ item['slug'] }}</span></button> }
@@ -50,9 +57,12 @@ interface FaqForm { id?: string; question: string; answer: string; sortOrder: nu
   }
 ` })
 export class AdminComponent {
+  private readonly siteSettings = inject(SiteSettingsService);
   email = 'mdzain2545@gmail.com'; password = ''; busy = false; section: 'leads'|'services'|'articles'|'faqs'|'settings' = 'leads';
+  leadStatusFilter = 'ALL';
   errorMessage = ''; editorError = ''; notice = ''; leads: LeadRow[] = []; contentItems: Array<Record<string, unknown>> = []; editor: ContentForm | null = null; editing = false; faq: FaqForm | null = null;
   settings = { siteName:'Northline Software', email:'mdzain2545@gmail.com', phone:'+91 70136 31398', response:'', whatsapp:'https://wa.me/917013631398?text=Hi%2C%20I%20need%20an%20enquiry%20about%20your%20software%20services.%20Please%20share%20the%20details.' };
+  get filteredLeads(): LeadRow[] { return this.leadStatusFilter === 'ALL' ? this.leads : this.leads.filter((lead) => lead.status === this.leadStatusFilter); }
   constructor(readonly session: AdminSessionService, private readonly http: HttpClient, private readonly cdr: ChangeDetectorRef) { if (session.signedIn()) this.load(); }
   login(): void { this.busy=true; this.errorMessage=''; this.session.signIn(this.email,this.password).subscribe({ next:()=>{ this.password=''; this.busy=false; this.load(); this.cdr.markForCheck(); }, error:()=>{ this.busy=false; this.errorMessage='Sign-in failed. Check the configured administrator account and try again.'; this.cdr.markForCheck(); } }); }
   logout(): void { this.session.signOut(); this.leads=[]; this.contentItems=[]; this.password=''; this.cdr.markForCheck(); }
@@ -82,7 +92,25 @@ export class AdminComponent {
   editFaq(item: Record<string,unknown>): void { this.faq={id:String(item['id']),question:String(item['question']),answer:String(item['answer']),sortOrder:Number(item['sort_order']),status:String(item['status'])};this.cdr.markForCheck(); }
   saveFaq(): void { if(!this.faq)return;this.http.put('/api/v1/admin/faqs',this.faq,{headers:this.session.headers()}).subscribe({next:()=>{this.notice='FAQ saved.';this.load();},error:()=>{this.editorError='Could not save FAQ. Check the question and answer.';this.cdr.markForCheck();}}); }
   saveSettings(): void {
-    const values=[['site.name',this.settings.siteName],['contact.email',this.settings.email],['contact.phone',this.settings.phone],['contact.responseExpectation',this.settings.response],['social.whatsapp',this.settings.whatsapp]];
-    this.busy=true;let remaining=values.length;for(const [key,value] of values)this.http.put(`/api/v1/admin/site-settings/${key}`,{value},{headers:this.session.headers()}).subscribe({next:()=>{if(--remaining===0){this.busy=false;this.notice='Site settings saved.';this.cdr.markForCheck();}},error:()=>{this.busy=false;this.errorMessage='Settings could not be saved.';this.cdr.markForCheck();}});
+    const values: Array<[string, string]> = [['site.name',this.settings.siteName],['contact.email',this.settings.email],['contact.phone',this.settings.phone],['contact.responseExpectation',this.settings.response],['social.whatsapp',this.settings.whatsapp]];
+    this.busy = true;
+    this.errorMessage = '';
+    this.notice = '';
+    forkJoin(values.map(([key, value]) => this.http.put(`/api/v1/admin/site-settings/${key}`, { value }, { headers: this.session.headers() }))).subscribe({
+      next: () => {
+        this.siteSettings.siteName = this.settings.siteName;
+        this.siteSettings.email = this.settings.email;
+        this.siteSettings.whatsappUrl = this.settings.whatsapp;
+        this.siteSettings.responseExpectation = this.settings.response;
+        this.busy = false;
+        this.notice = 'Site settings saved.';
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.busy = false;
+        this.errorMessage = 'Settings could not be saved. Ensure required fields are non-empty.';
+        this.cdr.markForCheck();
+      },
+    });
   }
 }

@@ -163,27 +163,28 @@ import { SiteSettingsService } from './site-settings.service';
       display: flex;
       flex-direction: column;
       position: absolute;
-      top: 76px;
+      top: 72px;
       left: 0;
       right: 0;
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
+      background: rgba(7, 13, 26, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
       padding: 1.5rem 2rem;
       gap: 0.5rem;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
       z-index: 99;
     }
     .mobile-nav-drawer a {
-      color: #1e293b;
+      color: #e2e8f0;
       text-decoration: none;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 600;
       padding: 0.65rem 0;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
       transition: color 0.2s ease;
     }
     .mobile-nav-drawer a:hover {
-      color: #2563eb;
+      color: #38bdf8;
     }
     .mobile-drawer-cta {
       display: flex;
@@ -318,9 +319,15 @@ import { SiteSettingsService } from './site-settings.service';
       .footer-brand-col {
         grid-column: 1 / -1;
       }
+      .footer-desc {
+        display: none;
+      }
+      .footer-col:last-child {
+        display: none;
+      }
       .footer-col {
         min-width: 0;
-        gap: 0.45rem;
+        gap: 0.32rem;
       }
       .footer-col a,
       .footer-col span {

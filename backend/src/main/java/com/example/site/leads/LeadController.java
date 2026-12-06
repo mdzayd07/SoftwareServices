@@ -43,7 +43,7 @@ public class LeadController {
     @PostMapping
     public Map<String, String> submit(@Valid @RequestBody LeadRequest request,
                                       jakarta.servlet.http.HttpServletRequest servletRequest) {
-        limit(servletRequest.getRemoteAddr());
+        limit(resolveClientIp(servletRequest));
         if (request.website() != null && !request.website().isBlank()) return Map.of("message", "Thank you. Your enquiry has been received.");
         if (!request.consentToContact()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please agree to be contacted.");
         var id = UUID.randomUUID();
@@ -56,8 +56,22 @@ public class LeadController {
         return Map.of("message", "Thank you. Your enquiry has been received.");
     }
 
+    private String resolveClientIp(jakarta.servlet.http.HttpServletRequest request) {
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) return realIp.trim();
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            int comma = forwarded.indexOf(',');
+            return (comma >= 0 ? forwarded.substring(0, comma) : forwarded).trim();
+        }
+        return request.getRemoteAddr();
+    }
+
     private void limit(String address) {
         long now = System.currentTimeMillis();
+        if (windows.size() > 10_000) {
+            windows.entrySet().removeIf(entry -> now - entry.getValue().started > 600_000);
+        }
         Window current = windows.compute(address, (key, old) -> old == null || now - old.started > 600_000 ? new Window(now, 1) : new Window(old.started, old.count + 1));
         if (current.count > 5) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Please wait before sending another enquiry.");
     }
@@ -83,6 +97,8 @@ public class LeadController {
 
     @Scheduled(fixedDelay = 86_400_000L, initialDelay = 60_000L)
     public void purgeExpiredLeads() {
+        long now = System.currentTimeMillis();
+        windows.entrySet().removeIf(entry -> now - entry.getValue().started > 600_000);
         if (retentionDays > 0) db.update("DELETE FROM lead WHERE created_at < CURRENT_TIMESTAMP - (? * INTERVAL '1 day')", retentionDays);
     }
 

@@ -4,6 +4,8 @@ import { HttpClient } from '@angular/common/http';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { insightDrafts, serviceDrafts, teamProfileDrafts } from './content-drafts';
+import { DomainAbout3dComponent } from './three/domain-about-3d.component';
+import { ServiceObject3dComponent } from './three/service-object-3d.component';
 
 interface PublicPageData {
   title: string;
@@ -15,7 +17,7 @@ interface PublicPageData {
 @Component({
   selector: 'site-public-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, ServiceObject3dComponent, DomainAbout3dComponent],
   template: `
     <section class="page-hero">
       <p class="eyebrow">{{ page.eyebrow }}</p>
@@ -36,6 +38,9 @@ interface PublicPageData {
             We operate with a simple conviction: business owners and technical founders deserve direct access to senior architects without agency overhead, junior bait-and-switch staffing, or proprietary code lock-in. Every client engagement is structured around our 40/40/20 milestone delivery model and includes complete source code ownership.
           </p>
         </div>
+
+        <!-- Interactive 3D Engineering Pillars -->
+        <site-domain-about-3d mode="about"></site-domain-about-3d>
 
         <!-- Plain Language Core Values -->
         <div class="about-pillars-grid">
@@ -101,6 +106,8 @@ interface PublicPageData {
           </div>
           <p>High-integrity architectures built for regulatory compliance, zero data loss, and seamless Docker scalability.</p>
         </div>
+
+        <site-domain-about-3d mode="domains"></site-domain-about-3d>
 
         <div class="detail-copy-grid">
           <article>
@@ -174,6 +181,8 @@ interface PublicPageData {
           </div>
           <a class="button" routerLink="/pricing" fragment="estimator">Launch Cost Estimator ↗</a>
         </div>
+
+        <site-service-object-3d></site-service-object-3d>
 
         <div class="service-grid">
           @for (service of services; track service.slug) {

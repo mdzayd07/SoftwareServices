@@ -18,7 +18,7 @@ export const routes: Routes = [
       description: 'End-to-end custom software development, multi-tenant SaaS engineering, Spring Boot APIs, Angular web applications, and hardware POS integrations.',
     },
   },
-  { path: 'services/:slug', component: ServiceDetailComponent, title: 'Service details | Draft placeholder' },
+  { path: 'services/:slug', component: ServiceDetailComponent, title: 'Service Details | Northline Software' },
   { path: 'portfolio', component: PortfolioComponent, title: 'Works & Case Studies | Proven Production Systems' },
   { path: 'works', redirectTo: 'portfolio', pathMatch: 'full' },
   { path: 'pricing', component: PricingComponent, title: 'Pricing & Packages | Transparent Milestone Billing' },
@@ -38,10 +38,10 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'insights', component: PublicPageComponent, title: 'Insights | Draft placeholder',
+    path: 'insights', component: PublicPageComponent, title: 'Engineering Insights | Northline Software',
     data: {
-      title: 'Insights', eyebrow: 'INSIGHTS · DRAFT',
-      description: 'Original starter articles about API planning, accessible forms, and careful software modernization. These editorial drafts need review before publication.',
+      title: 'Insights', eyebrow: 'INSIGHTS & ARCHITECTURE PRACTICE',
+      description: 'Practical engineering notes on HLD/LLD blueprints, Docker portability, API planning, and incremental software delivery.',
     },
   },
   { path: 'insights/:slug', component: ArticleDetailComponent, title: 'Insight | Northline Software' },
@@ -51,17 +51,17 @@ export const routes: Routes = [
   { path: 'admin/sign-in', component: AdminComponent, title: 'Administrator sign-in | Northline Software' },
   { path: 'admin', component: AdminComponent, title: 'Administration | Northline Software' },
   {
-    path: 'privacy', component: PublicPageComponent, title: 'Privacy | Draft placeholder',
+    path: 'privacy', component: PublicPageComponent, title: 'Privacy Notice | Northline Software',
     data: {
-      title: 'Privacy notice', eyebrow: 'LEGAL COPY · DRAFT',
-      description: 'A provisional explanation of enquiry data handling and the remaining privacy details that need confirmation before launch.',
+      title: 'Privacy notice', eyebrow: 'PRIVACY & DATA HANDLING',
+      description: 'How Northline Software handles project enquiry data, confidentiality, and retention expectations.',
     },
   },
   {
-    path: 'terms', component: PublicPageComponent, title: 'Terms | Draft placeholder',
+    path: 'terms', component: PublicPageComponent, title: 'Website Terms | Northline Software',
     data: {
-      title: 'Website terms', eyebrow: 'LEGAL COPY · DRAFT',
-      description: 'A provisional outline of website-use and enquiry expectations. The business entity, jurisdiction, and final legal text still need review.',
+      title: 'Website terms', eyebrow: 'TERMS OF SERVICE',
+      description: 'General website use, indicative estimate scope, intellectual property handover, and NDA commitments.',
     },
   },
   { path: '404', component: NotFoundComponent },

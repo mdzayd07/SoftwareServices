@@ -85,7 +85,15 @@ public class AdminController {
     @PutMapping("/site-settings/{key}")
     public Map<String,String> saveSetting(@org.springframework.web.bind.annotation.PathVariable String key, @Valid @RequestBody SettingValue value) {
         if(!SETTING_KEYS.contains(key)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Setting is not editable");
-        db.update("INSERT INTO site_setting (setting_key,setting_value) VALUES (?,?) ON CONFLICT (setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=CURRENT_TIMESTAMP",key,value.value());
+        String trimmed = value.value() == null ? "" : value.value().trim();
+        if (trimmed.isEmpty()) {
+            if (!"contact.responseExpectation".equals(key)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Setting value cannot be blank");
+            }
+            db.update("DELETE FROM site_setting WHERE setting_key=?", key);
+        } else {
+            db.update("INSERT INTO site_setting (setting_key,setting_value) VALUES (?,?) ON CONFLICT (setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=CURRENT_TIMESTAMP", key, trimmed);
+        }
         db.update("INSERT INTO audit_event (action,entity_type) VALUES (?,?)","SITE_SETTING_CHANGED","site_setting");
         return Map.of("key",key);
     }
@@ -97,5 +105,5 @@ public class AdminController {
     public record ServiceContent(String id, @NotBlank @Size(max=160) String slug, @NotBlank @Size(max=200) String title, @NotBlank @Size(max=500) String summary, @NotBlank String body, @NotBlank @Size(max=80) String category, int sortOrder, @NotBlank String status, @Size(max=200) String seoTitle, @Size(max=320) String seoDescription) {}
     public record ArticleContent(String id, @NotBlank @Size(max=160) String slug, @NotBlank @Size(max=200) String title, @NotBlank @Size(max=500) String excerpt, @NotBlank String body, @NotBlank @Size(max=120) String authorDisplayName, @NotBlank @Size(max=80) String topic, @NotBlank String status, @Size(max=200) String seoTitle, @Size(max=320) String seoDescription) {}
     public record FaqContent(String id,@NotBlank @Size(max=500) String question,@NotBlank String answer,int sortOrder,@NotBlank String status) {}
-    public record SettingValue(@NotBlank @Size(max=1000) String value) {}
+    public record SettingValue(@Size(max=1000) String value) {}
 }

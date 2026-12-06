@@ -135,7 +135,7 @@ import { SiteSettingsService } from './site-settings.service';
           </aside>
 
           <!-- Right Column: Main Contact Form Card matching tech2software -->
-          <main class="contact-form-column">
+          <div class="contact-form-column">
             @if (sent) {
               <div class="form-card form-success-card" role="status" tabindex="-1">
                 <div class="success-icon-badge">🎉</div>
@@ -195,6 +195,7 @@ import { SiteSettingsService } from './site-settings.service';
                         <option value="saas_product">SaaS Product &amp; Cloud Platform</option>
                         <option value="spring_boot_api">Java &amp; Spring Boot Backend APIs</option>
                         <option value="angular_frontend">Angular Enterprise Web Application</option>
+                        <option value="mobile_app">Cross-Platform Mobile App (Flutter)</option>
                         <option value="system_pos">Barcode &amp; Hardware POS Integration</option>
                         <option value="cloud_devops">Cloud Hosting, Docker &amp; DevOps SLA</option>
                         <option value="discovery_sprint">Architecture Discovery &amp; Scope Review</option>
@@ -205,8 +206,13 @@ import { SiteSettingsService } from './site-settings.service';
                     </div>
                   </div>
 
-                  <div class="form-row full-width-row">
-                    <div class="form-group full-width">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="organization">Company / Organization <span class="optional">(optional)</span></label>
+                      <input id="organization" formControlName="organization" autocomplete="organization" maxlength="150" placeholder="Acme Retail Pvt. Ltd." />
+                    </div>
+
+                    <div class="form-group">
                       <label for="budgetRange">Estimated Budget <span class="optional">(optional)</span></label>
                       <select id="budgetRange" formControlName="budgetRange">
                         <option value="">Select budget range...</option>
@@ -267,7 +273,7 @@ import { SiteSettingsService } from './site-settings.service';
                 </form>
               </div>
             }
-          </main>
+          </div>
         </div>
 
         <!-- Micro-FAQ Accordion Section on Light Background -->
@@ -697,6 +703,7 @@ import { SiteSettingsService } from './site-settings.service';
     /* Right Column: Main Form Card */
     .contact-form-column {
       width: 100%;
+      min-width: 0;
     }
 
     .form-card {
@@ -704,6 +711,8 @@ import { SiteSettingsService } from './site-settings.service';
       border: 1px solid #e2e8f0;
       border-radius: 22px;
       padding: 2.5rem;
+      box-sizing: border-box;
+      max-width: 100%;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
     }
 
@@ -1028,31 +1037,43 @@ import { SiteSettingsService } from './site-settings.service';
        ========================================================================= */
     @media (max-width: 960px) {
       .contact-split-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .contact-form-column {
+        order: -1;
+        min-width: 0;
       }
       .contact-channels-column {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        min-width: 0;
       }
     }
 
     @media (max-width: 768px) {
       .contact-hero {
-        padding: 3rem 1rem 5.5rem 1rem;
+        padding: 1.15rem 1rem 1.85rem 1rem;
+      }
+      .contact-hero::after {
+        height: 22px;
+      }
+      .hero-breadcrumb,
+      .hero-cta-group {
+        display: none;
+      }
+      .hero-eyebrow-pill {
+        margin-bottom: 0.45rem;
       }
       .hero-title {
-        font-size: clamp(1.65rem, 7vw, 2.2rem) !important;
-        line-height: 1.22;
+        font-size: clamp(1.5rem, 6.5vw, 1.95rem) !important;
+        line-height: 1.15;
+        margin-bottom: 0.45rem;
         word-break: break-word;
       }
       .hero-subtitle {
-        font-size: 0.95rem;
-        padding: 0 0.5rem;
-      }
-      .hero-cta-group {
-        flex-direction: column;
-        width: 100%;
-        gap: 0.75rem;
+        font-size: 0.88rem;
+        padding: 0;
+        margin-bottom: 0;
       }
       .pill-btn-whatsapp,
       .pill-btn-call {
@@ -1060,25 +1081,61 @@ import { SiteSettingsService } from './site-settings.service';
         box-sizing: border-box;
       }
       .contact-body-section {
-        padding: 2rem 1rem 4rem 1rem;
+        padding: 0.9rem 0.9rem 1.75rem 0.9rem;
+      }
+      .contact-split-grid {
+        gap: 1.25rem;
       }
       .contact-channels-column {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
         width: 100%;
+      }
+      .cp-cards {
+        gap: 0.6rem;
+      }
+      .cp-card {
+        padding: 0.85rem 1rem;
+      }
+      .cp-map-box {
+        display: none;
+      }
+      .contact-faq-wrapper {
+        margin-top: 1.75rem;
+      }
+      .faq-intro {
+        margin-bottom: 1rem;
+      }
+      .faq-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 0.75rem;
+        padding-bottom: 0.5rem;
+      }
+      .faq-card {
+        flex: 0 0 85%;
+        max-width: 320px;
+        scroll-snap-align: start;
+        padding: 1rem;
       }
       .form-row {
         grid-template-columns: 1fr;
       }
-      .faq-grid {
-        grid-template-columns: 1fr;
-      }
       .form-card {
-        padding: 1.5rem 1.15rem;
+        padding: 1.15rem 1rem;
+      }
+      .form-card-header h2,
+      .form-card-header p,
+      .prefer-wa-banner {
+        max-width: 100%;
+        box-sizing: border-box;
       }
       .contact-trust-strip {
         flex-direction: column;
-        gap: 0.75rem;
+        gap: 0.45rem;
+        padding: 1rem;
         text-align: center;
       }
     }
@@ -1097,7 +1154,7 @@ export class ContactComponent implements OnInit {
     organization: ['', Validators.maxLength(150)],
     projectType: ['', Validators.required],
     budgetRange: [''],
-    message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(5000)]],
+    message: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(5000)]],
     consentToContact: [false, Validators.requiredTrue],
     website: ['']
   });
@@ -1109,33 +1166,56 @@ export class ContactComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       if (params['service']) {
-        const slug = params['service'];
+        const slug = String(params['service']);
         const matched = this.mapSlugToProjectType(slug);
-        if (matched) {
-          this.form.patchValue({
-            projectType: matched,
-            message: `Hi, I am interested in discussing a project for ${slug.replace(/-/g, ' ')}. Please share details on timeline, architecture, and quote.`
-          });
-        }
+        this.form.patchValue({
+          projectType: matched,
+          message: `Hi, I am interested in discussing a project for ${slug.replace(/-/g, ' ')}. Please share details on timeline, architecture, and quote.`
+        });
       }
       if (params['package']) {
-        const pkg = params['package'];
+        const pkg = String(params['package']);
+        const pkgPreset = this.mapPackagePreset(pkg);
         this.form.patchValue({
-          message: `Hi, I would like to discuss the "${pkg}" package for our software requirements.`
+          projectType: pkgPreset.projectType,
+          budgetRange: pkgPreset.budgetRange,
+          message: `Hi, I would like to discuss the "${pkg.replace(/-/g, ' ')}" package for our software requirements.`
         });
       }
     });
   }
 
   private mapSlugToProjectType(slug: string): string {
-    if (slug.includes('saas')) return 'saas_product';
-    if (slug.includes('spring-boot')) return 'spring_boot_api';
+    if (slug.includes('saas') || slug.includes('procurement')) return 'saas_product';
+    if (slug.includes('spring-boot') || slug.includes('fintech')) return 'spring_boot_api';
     if (slug.includes('angular') || slug.includes('web')) return 'angular_frontend';
-    if (slug.includes('mobile') || slug.includes('app')) return 'mobile_app';
-    if (slug.includes('hardware') || slug.includes('integration') || slug.includes('pos')) return 'system_pos';
+    if (slug.includes('mobile') || slug.includes('field-service') || slug.includes('app')) return 'mobile_app';
+    if (slug.includes('hardware') || slug.includes('integration') || slug.includes('pos') || slug.includes('logistics')) return 'system_pos';
     if (slug.includes('cloud') || slug.includes('devops')) return 'cloud_devops';
     if (slug.includes('discovery')) return 'discovery_sprint';
     return 'custom_software';
+  }
+
+  private mapPackagePreset(pkg: string): { projectType: string; budgetRange: string } {
+    const presets: Record<string, { projectType: string; budgetRange: string }> = {
+      'discovery-sprint': { projectType: 'discovery_sprint', budgetRange: 'under_50k' },
+      'rapid-mvp': { projectType: 'custom_software', budgetRange: '50k_to_150k' },
+      'custom-saas': { projectType: 'saas_product', budgetRange: '150k_to_400k' },
+      'dedicated-pod': { projectType: 'dedicated_pod', budgetRange: 'monthly_retainer' },
+      'web-starter': { projectType: 'angular_frontend', budgetRange: 'under_50k' },
+      'web-growth': { projectType: 'angular_frontend', budgetRange: 'under_50k' },
+      'web-premium': { projectType: 'angular_frontend', budgetRange: '50k_to_150k' },
+      'sw-mvp': { projectType: 'custom_software', budgetRange: '50k_to_150k' },
+      'sw-saas': { projectType: 'saas_product', budgetRange: '150k_to_400k' },
+      'sw-erp': { projectType: 'custom_software', budgetRange: '400k_to_1000k' },
+      'app-mvp': { projectType: 'mobile_app', budgetRange: '50k_to_150k' },
+      'app-business': { projectType: 'mobile_app', budgetRange: '50k_to_150k' },
+      'app-enterprise': { projectType: 'mobile_app', budgetRange: '150k_to_400k' },
+      'ret-devops': { projectType: 'cloud_devops', budgetRange: 'monthly_retainer' },
+      'ret-growth': { projectType: 'angular_frontend', budgetRange: 'monthly_retainer' },
+      'ret-pod': { projectType: 'dedicated_pod', budgetRange: 'monthly_retainer' },
+    };
+    return presets[pkg] ?? { projectType: this.mapSlugToProjectType(pkg), budgetRange: '' };
   }
 
   error(field: string): string {

@@ -119,234 +119,71 @@ interface PricingTier {
         </button>
       </div>
 
-      <!-- Tab 1: Web Development -->
-      @if (activeTab === 'web') {
-        <div class="tab-pane" role="tabpanel">
-          <div class="pane-header">
-            <h2>Modern Web Development Packages</h2>
-            <p>From high-converting business sites to high-performance Angular web applications.</p>
-          </div>
-          <div class="pricing-cards-grid">
-            @for (tier of webTiers; track tier.id) {
-              <div class="pricing-card" [class.highlighted]="tier.recommended">
-                @if (tier.badge) {
-                  <span class="card-badge">{{ tier.badge }}</span>
-                }
-                <h3>{{ tier.name }}</h3>
-                <p class="tier-subtitle">{{ tier.subtitle }}</p>
-                <div class="price-box">
-                  <span class="price-from">From</span>
-                  <span class="price-val">{{ currency === 'INR' ? tier.priceInr : tier.priceUsd }}</span>
-                  <span class="price-period">{{ tier.period }}</span>
-                </div>
-                <p class="tier-desc">{{ tier.description }}</p>
-
-                <div class="card-actions">
-                  <a
-                    [routerLink]="['/contact']"
-                    [queryParams]="{ package: tier.name, service: 'web-development' }"
-                    class="button plan-cta">
-                    Get Started ↗
-                  </a>
-                  <a
-                    [href]="getPlanWhatsApp(tier.name)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wa-sub-btn">
-                    Ask on WhatsApp 💬
-                  </a>
-                </div>
-
-                <div class="features-list">
-                  <span class="features-label">What's included:</span>
-                  <ul>
-                    @for (feat of tier.features; track feat) {
-                      <li class="check-item"><span class="icon">✓</span> {{ feat }}</li>
-                    }
-                    @for (ex of tier.exclusions || []; track ex) {
-                      <li class="cross-item"><span class="icon">✗</span> {{ ex }}</li>
-                    }
-                  </ul>
-                </div>
-              </div>
-            }
-          </div>
+      <!-- Active Tab Pane -->
+      <div class="tab-pane" role="tabpanel">
+        <div class="pane-header">
+          <h2>{{ currentTabMeta.title }}</h2>
+          <p>{{ currentTabMeta.subtitle }}</p>
         </div>
-      }
-
-      <!-- Tab 2: Custom Software & SaaS -->
-      @if (activeTab === 'software') {
-        <div class="tab-pane" role="tabpanel">
-          <div class="pane-header">
-            <h2>Custom Software, SaaS &amp; Spring Boot Engineering</h2>
-            <p>Tailored enterprise architectures, robust REST APIs, and multi-tenant software platforms.</p>
-          </div>
-          <div class="pricing-cards-grid">
-            @for (tier of softwareTiers; track tier.id) {
-              <div class="pricing-card" [class.highlighted]="tier.recommended">
-                @if (tier.badge) {
-                  <span class="card-badge">{{ tier.badge }}</span>
-                }
-                <h3>{{ tier.name }}</h3>
-                <p class="tier-subtitle">{{ tier.subtitle }}</p>
-                <div class="price-box">
-                  <span class="price-from">From</span>
-                  <span class="price-val">{{ currency === 'INR' ? tier.priceInr : tier.priceUsd }}</span>
-                  <span class="price-period">{{ tier.period }}</span>
-                </div>
-                <p class="tier-desc">{{ tier.description }}</p>
-
-                <div class="card-actions">
-                  <a
-                    [routerLink]="['/contact']"
-                    [queryParams]="{ package: tier.name, service: 'custom-software-development' }"
-                    class="button plan-cta">
-                    Get Started ↗
-                  </a>
-                  <a
-                    [href]="getPlanWhatsApp(tier.name)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wa-sub-btn">
-                    Ask on WhatsApp 💬
-                  </a>
-                </div>
-
-                <div class="features-list">
-                  <span class="features-label">What's included:</span>
-                  <ul>
-                    @for (feat of tier.features; track feat) {
-                      <li class="check-item"><span class="icon">✓</span> {{ feat }}</li>
-                    }
-                    @for (ex of tier.exclusions || []; track ex) {
-                      <li class="cross-item"><span class="icon">✗</span> {{ ex }}</li>
-                    }
-                  </ul>
-                </div>
+        <div class="pricing-cards-grid">
+          @for (tier of currentTabMeta.tiers; track tier.id) {
+            <div class="pricing-card" [class.highlighted]="tier.recommended">
+              @if (tier.badge) {
+                <span class="card-badge">{{ tier.badge }}</span>
+              }
+              <h3>{{ tier.name }}</h3>
+              <p class="tier-subtitle">{{ tier.subtitle }}</p>
+              <div class="price-box">
+                <span class="price-from">From</span>
+                <span class="price-val">{{ currency === 'INR' ? tier.priceInr : tier.priceUsd }}</span>
+                <span class="price-period">{{ tier.period }}</span>
               </div>
-            }
-          </div>
-        </div>
-      }
+              <p class="tier-desc">{{ tier.description }}</p>
 
-      <!-- Tab 3: Mobile Apps -->
-      @if (activeTab === 'app') {
-        <div class="tab-pane" role="tabpanel">
-          <div class="pane-header">
-            <h2>Cross-Platform Mobile App Packages (Flutter)</h2>
-            <p>Unified Android and iOS apps from early prototype validation to enterprise field systems.</p>
-          </div>
-          <div class="pricing-cards-grid">
-            @for (tier of appTiers; track tier.id) {
-              <div class="pricing-card" [class.highlighted]="tier.recommended">
-                @if (tier.badge) {
-                  <span class="card-badge">{{ tier.badge }}</span>
-                }
-                <h3>{{ tier.name }}</h3>
-                <p class="tier-subtitle">{{ tier.subtitle }}</p>
-                <div class="price-box">
-                  <span class="price-from">From</span>
-                  <span class="price-val">{{ currency === 'INR' ? tier.priceInr : tier.priceUsd }}</span>
-                  <span class="price-period">{{ tier.period }}</span>
-                </div>
-                <p class="tier-desc">{{ tier.description }}</p>
-
-                <div class="card-actions">
-                  <a
-                    [routerLink]="['/contact']"
-                    [queryParams]="{ package: tier.name, service: 'mobile-app-development' }"
-                    class="button plan-cta">
-                    Get Started ↗
-                  </a>
-                  <a
-                    [href]="getPlanWhatsApp(tier.name)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wa-sub-btn">
-                    Ask on WhatsApp 💬
-                  </a>
-                </div>
-
-                <div class="features-list">
-                  <span class="features-label">What's included:</span>
-                  <ul>
-                    @for (feat of tier.features; track feat) {
-                      <li class="check-item"><span class="icon">✓</span> {{ feat }}</li>
-                    }
-                    @for (ex of tier.exclusions || []; track ex) {
-                      <li class="cross-item"><span class="icon">✗</span> {{ ex }}</li>
-                    }
-                  </ul>
-                </div>
+              <div class="card-actions">
+                <a
+                  [routerLink]="['/contact']"
+                  [queryParams]="{ package: tier.id, service: currentTabMeta.serviceParam }"
+                  class="button plan-cta">
+                  Get Started ↗
+                </a>
+                <a
+                  [href]="getPlanWhatsApp(tier.name)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="wa-sub-btn">
+                  Ask on WhatsApp 💬
+                </a>
               </div>
-            }
-          </div>
-        </div>
-      }
 
-      <!-- Tab 4: DevOps & Dedicated Retainers -->
-      @if (activeTab === 'retainers') {
-        <div class="tab-pane" role="tabpanel">
-          <div class="pane-header">
-            <h2>Cloud, DevOps &amp; Dedicated Retainers</h2>
-            <p>Predictable monthly support, continuous delivery pipelines, and ongoing platform modernization.</p>
-          </div>
-          <div class="pricing-cards-grid">
-            @for (tier of retainerTiers; track tier.id) {
-              <div class="pricing-card" [class.highlighted]="tier.recommended">
-                @if (tier.badge) {
-                  <span class="card-badge">{{ tier.badge }}</span>
-                }
-                <h3>{{ tier.name }}</h3>
-                <p class="tier-subtitle">{{ tier.subtitle }}</p>
-                <div class="price-box">
-                  <span class="price-from">From</span>
-                  <span class="price-val">{{ currency === 'INR' ? tier.priceInr : tier.priceUsd }}</span>
-                  <span class="price-period">{{ tier.period }}</span>
-                </div>
-                <p class="tier-desc">{{ tier.description }}</p>
+              <button
+                type="button"
+                class="mobile-features-toggle"
+                [attr.aria-expanded]="isTierExpanded(tier.id)"
+                (click)="toggleTierDetails(tier.id)">
+                {{ isTierExpanded(tier.id) ? 'Hide included features' : 'What’s included (' + tier.features.length + ')' }}
+                <span aria-hidden="true">{{ isTierExpanded(tier.id) ? '−' : '+' }}</span>
+              </button>
 
-                <div class="card-actions">
-                  <a
-                    [routerLink]="['/contact']"
-                    [queryParams]="{ package: tier.name, service: 'retainers' }"
-                    class="button plan-cta">
-                    Get Started ↗
-                  </a>
-                  <a
-                    [href]="getPlanWhatsApp(tier.name)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wa-sub-btn">
-                    Ask on WhatsApp 💬
-                  </a>
-                </div>
-
-                <div class="features-list">
-                  <span class="features-label">What's included:</span>
-                  <ul>
-                    @for (feat of tier.features; track feat) {
-                      <li class="check-item"><span class="icon">✓</span> {{ feat }}</li>
-                    }
-                    @for (ex of tier.exclusions || []; track ex) {
-                      <li class="cross-item"><span class="icon">✗</span> {{ ex }}</li>
-                    }
-                  </ul>
-                </div>
+              <div class="features-list" [class.mobile-expanded]="isTierExpanded(tier.id)">
+                <span class="features-label">What's included:</span>
+                <ul>
+                  @for (feat of tier.features; track feat) {
+                    <li class="check-item"><span class="icon">✓</span> {{ feat }}</li>
+                  }
+                  @for (ex of tier.exclusions || []; track ex) {
+                    <li class="cross-item"><span class="icon">✗</span> {{ ex }}</li>
+                  }
+                </ul>
               </div>
-            }
-          </div>
+            </div>
+          }
         </div>
-      }
+      </div>
     </section>
 
     <!-- Embedded Estimator Section -->
     <section class="pricing-estimator-wrap" id="estimator">
-      <div class="estimator-header">
-        <p class="eyebrow">CUSTOM SCOPE CALCULATOR</p>
-        <h2>Need a Custom Build or Exact Ballpark?</h2>
-        <p>Use our interactive estimator to select specific architectural features and get an instant cost range.</p>
-      </div>
       <site-project-estimator />
     </section>
 
@@ -554,24 +391,27 @@ interface PricingTier {
       gap: 2rem;
     }
     .pricing-card {
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
+      background: rgba(13, 21, 38, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px;
       padding: 2.2rem;
       position: relative;
       display: flex;
       flex-direction: column;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      backdrop-filter: blur(12px);
+      transform-style: preserve-3d;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.3);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .pricing-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(56, 189, 248, 0.4);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      transform: perspective(1000px) rotateX(2deg) translateY(-6px);
+      border-color: rgba(96, 165, 250, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 22px 46px rgba(37, 99, 235, 0.2);
     }
     .pricing-card.highlighted {
-      border: 2px solid #38bdf8;
-      background: linear-gradient(180deg, rgba(30, 41, 59, 1) 0%, rgba(15, 23, 42, 1) 100%);
-      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.15);
+      border: 1.5px solid #60a5fa;
+      background: linear-gradient(180deg, rgba(18, 30, 56, 0.92) 0%, rgba(10, 17, 34, 0.96) 100%);
+      box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.25), 0 16px 40px rgba(37, 99, 235, 0.18);
     }
     .card-badge {
       position: absolute;
@@ -842,11 +682,80 @@ interface PricingTier {
       background: #15803d !important;
     }
 
+    .mobile-features-toggle {
+      display: none;
+    }
+
     @media (max-width: 768px) {
-      .pricing-hero h1 { font-size: 2rem; }
-      .pricing-trust-badges { grid-template-columns: 1fr 1fr; }
-      .universal-inclusions { flex-direction: column; align-items: flex-start; }
-      .pricing-cards-grid { grid-template-columns: 1fr; }
+      .pricing-hero { padding: 1.25rem 1rem 1.15rem; }
+      .pricing-hero h1 { font-size: 1.55rem; margin-bottom: 0.55rem; }
+      .hero-intro { font-size: 0.88rem; margin-bottom: 0.85rem; }
+      .pricing-trust-badges { grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem; }
+      .trust-badge { padding: 0.55rem; }
+      .badge-num { font-size: 1.1rem; }
+      .badge-label { font-size: 0.75rem; }
+      .universal-inclusions { display: none; }
+      .currency-toggle-wrapper { margin-top: 0.65rem; }
+      .pricing-tabs-section { padding: 1.25rem 1rem; }
+      .tabs-nav {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.35rem;
+        scrollbar-width: none;
+      }
+      .tabs-nav button {
+        flex-shrink: 0;
+        padding: 0.5rem 0.9rem;
+        font-size: 0.8rem;
+      }
+      .pane-header { margin-bottom: 0.9rem; }
+      .pane-header h2 { font-size: 1.28rem; }
+      .pane-header p { font-size: 0.86rem; }
+      .pricing-cards-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 0.85rem;
+        padding-bottom: 0.75rem;
+        -webkit-overflow-scrolling: touch;
+      }
+      .pricing-card {
+        flex: 0 0 min(86%, 330px);
+        max-width: min(86%, 330px);
+        scroll-snap-align: start;
+        padding: 1.1rem;
+      }
+      .tier-subtitle,
+      .tier-desc { min-height: 0; margin-bottom: 0.75rem; font-size: 0.84rem; }
+      .card-actions { margin-bottom: 0.65rem; }
+      .mobile-features-toggle {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 0;
+        margin-top: 0.35rem;
+        border: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: transparent;
+        color: #7dd3fc;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .features-list:not(.mobile-expanded) { display: none; }
+      .pricing-estimator-wrap { padding: 1rem 0.75rem; }
+      .pricing-faq-section { padding: 1.25rem 1rem; }
+      .faq-header { margin-bottom: 1rem; }
+      .faq-accordion { gap: 0.5rem; }
+      .faq-q-btn { padding: 0.85rem 1rem; font-size: 0.9rem; }
+      .pricing-cta-banner { padding: 1.5rem 1rem; }
+      .cta-inner h2 { font-size: 1.45rem; }
+      .cta-inner p { font-size: 0.9rem; margin-bottom: 1rem; }
     }
   `]
 })
@@ -855,15 +764,62 @@ export class PricingComponent {
 
   currency: 'INR' | 'USD' = 'INR';
   activeTab: 'web' | 'software' | 'app' | 'retainers' = 'web';
-  openFaq: number | null = 0;
+  openFaq: number | null = null;
+  private readonly expandedTiers = new Set<string>();
+
+  get currentTabMeta(): { title: string; subtitle: string; serviceParam: string; tiers: PricingTier[] } {
+    switch (this.activeTab) {
+      case 'software':
+        return {
+          title: 'Custom Software, SaaS & Spring Boot Engineering',
+          subtitle: 'Tailored enterprise architectures, robust REST APIs, and multi-tenant software platforms.',
+          serviceParam: 'custom-software-development',
+          tiers: this.softwareTiers,
+        };
+      case 'app':
+        return {
+          title: 'Cross-Platform Mobile App Packages (Flutter)',
+          subtitle: 'Unified Android and iOS apps from early prototype validation to enterprise field systems.',
+          serviceParam: 'mobile-app-development',
+          tiers: this.appTiers,
+        };
+      case 'retainers':
+        return {
+          title: 'Cloud, DevOps & Dedicated Retainers',
+          subtitle: 'Predictable monthly support, continuous delivery pipelines, and ongoing platform modernization.',
+          serviceParam: 'retainers',
+          tiers: this.retainerTiers,
+        };
+      default:
+        return {
+          title: 'Modern Web Development Packages',
+          subtitle: 'From high-converting business sites to high-performance Angular web applications.',
+          serviceParam: 'web-development',
+          tiers: this.webTiers,
+        };
+    }
+  }
+
+  isTierExpanded(id: string): boolean {
+    return this.expandedTiers.has(id);
+  }
+
+  toggleTierDetails(id: string): void {
+    if (this.expandedTiers.has(id)) {
+      this.expandedTiers.delete(id);
+    } else {
+      this.expandedTiers.add(id);
+    }
+  }
 
   toggleFaq(index: number): void {
     this.openFaq = this.openFaq === index ? null : index;
   }
 
   getPlanWhatsApp(planName: string): string {
-    const encoded = encodeURIComponent(`Hi, I am interested in the "${planName}" package on your website. Could you please share a detailed scope breakdown and timeline?`);
-    return `https://wa.me/917013631398?text=${encoded}`;
+    return this.settings.buildWhatsAppUrl(
+      `Hi, I am interested in the "${planName}" package on your website. Could you please share a detailed scope breakdown and timeline?`
+    );
   }
 
   readonly webTiers: PricingTier[] = [

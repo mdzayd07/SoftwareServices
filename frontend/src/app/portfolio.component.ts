@@ -40,104 +40,6 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
       </div>
     </section>
 
-    <!-- Why Choose Us Comparison Matrix Section -->
-    <section class="why-choose-section">
-      <div class="why-choose-container">
-        <div class="section-heading text-center">
-          <p class="eyebrow">THE NORTHLINE ADVANTAGE</p>
-          <h2>Why Clients Choose Us Over Freelancers and Big Agencies</h2>
-          <p>We eliminate agency markups, bait-and-switch staffing, and code ownership traps.</p>
-        </div>
-
-        <div class="comparison-table-wrapper">
-          <table class="comparison-table" role="table">
-            <thead>
-              <tr>
-                <th scope="col" class="comp-col-feature">What Matters to You</th>
-                <th scope="col" class="comp-col-other">Freelancers</th>
-                <th scope="col" class="comp-col-other">Traditional Big Agencies</th>
-                <th scope="col" class="comp-col-us highlight-head">⭐ Northline Software</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="feature-title">
-                  <strong>Engineering Team</strong>
-                  <small>Who actually writes and reviews your code?</small>
-                </td>
-                <td class="other-cell">Single person; unpredictable quality and availability.</td>
-                <td class="other-cell">Senior sales pitches, but junior interns build the product behind the scenes.</td>
-                <td class="us-cell">
-                  <strong>Senior Full-Stack Engineers Only</strong>
-                  <small>Hands-on Java 21 &amp; Angular 22 architects start to finish.</small>
-                </td>
-              </tr>
-              <tr>
-                <td class="feature-title">
-                  <strong>Source Code &amp; IP Ownership</strong>
-                  <small>Do you own 100% of the repository and database?</small>
-                </td>
-                <td class="other-cell">Disputed ownership or messy unversioned zip archives.</td>
-                <td class="other-cell">Proprietary licensing lock-in or expensive buyout fees.</td>
-                <td class="us-cell">
-                  <strong>100% Code Handover on Delivery</strong>
-                  <small>Full Git history, Dockerfiles, and Flyway migrations belong to you.</small>
-                </td>
-              </tr>
-              <tr>
-                <td class="feature-title">
-                  <strong>Payment &amp; Financial Risk</strong>
-                  <small>How is your budget protected against failure?</small>
-                </td>
-                <td class="other-cell">Heavy upfront deposits with no refund mechanism.</td>
-                <td class="other-cell">Fixed monthly billings regardless of sprint velocity.</td>
-                <td class="us-cell">
-                  <strong>40 / 40 / 20 Milestone Billing</strong>
-                  <small>Pay only after reviewing working software on your staging server.</small>
-                </td>
-              </tr>
-              <tr>
-                <td class="feature-title">
-                  <strong>Hardware &amp; Device Integration</strong>
-                  <small>Can they integrate physical POS and scanners?</small>
-                </td>
-                <td class="other-cell">Web-only; no experience with physical peripherals.</td>
-                <td class="other-cell">High billable rates for custom device integration.</td>
-                <td class="us-cell">
-                  <strong>Deep Hardware POS &amp; Barcode Mastery</strong>
-                  <small>Proven integration with Zebra scanners, thermal ESC/POS printers, and IoT.</small>
-                </td>
-              </tr>
-              <tr>
-                <td class="feature-title">
-                  <strong>Confidentiality &amp; Legal Protection</strong>
-                  <small>Is your proprietary business logic safe?</small>
-                </td>
-                <td class="other-cell">Informal promises; rarely legally enforceable.</td>
-                <td class="other-cell">Bureaucratic legal reviews taking weeks to execute.</td>
-                <td class="us-cell">
-                  <strong>Mutual NDA Signed on Day 1</strong>
-                  <small>Full confidentiality executed before sharing detailed specs.</small>
-                </td>
-              </tr>
-              <tr>
-                <td class="feature-title">
-                  <strong>Post-Launch Technical Support</strong>
-                  <small>What happens when a critical issue arises?</small>
-                </td>
-                <td class="other-cell">Often disappears after final payment is made.</td>
-                <td class="other-cell">Tier-1 ticketing queues with 48–72 hour delays.</td>
-                <td class="us-cell">
-                  <strong>30-Day Warranty + Direct WhatsApp Access</strong>
-                  <small>Immediate bug resolution and direct contact with your tech lead.</small>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
     <!-- Case Studies Filter & Showcase Section -->
     <section class="portfolio-showcase-section">
       <div class="showcase-container">
@@ -190,11 +92,19 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
         <!-- Case Studies List -->
         <div class="case-studies-cards-list">
           @for (study of filteredStudies; track study.slug) {
-            <article class="case-study-showcase-card">
+            <article
+              class="case-study-showcase-card"
+              [style.transform]="cardTransform(study.slug)"
+              (mousemove)="onCardMove($event, study.slug)"
+              (mouseleave)="onCardLeave(study.slug)">
               <div class="card-top-stripe"></div>
               
-              <!-- Micro-UI Visual Preview (~140-160px Tall Realistic Status Box) -->
+              <!-- 3D Perspective Laptop/Browser Device Mockup Frame -->
               <div class="card-micro-preview" [ngSwitch]="study.slug">
+                <div class="device-bezel-bar" aria-hidden="true">
+                  <span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span>
+                  <span class="bezel-url">app.northlinesoftware.com/{{ study.slug }}</span>
+                </div>
                 
                 <!-- 1. Restaurant POS SaaS -->
                 <div *ngSwitchCase="'restaurant-pos-saas'" class="micro-preview-inner pos-preview">
@@ -355,37 +265,48 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
                 <h3 class="study-title">{{ study.title }}</h3>
                 <p class="study-summary">{{ study.summary }}</p>
 
-                <!-- Problem / Solution Dual Grid -->
-                <div class="problem-solution-grid">
-                  <div class="ps-box problem-box">
-                    <span class="ps-label">The Challenge</span>
-                    <p>{{ study.problem }}</p>
-                  </div>
-                  <div class="ps-box solution-box">
-                    <span class="ps-label">Our Solution</span>
-                    <p>{{ study.solution }}</p>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  class="mobile-study-toggle"
+                  [attr.aria-expanded]="isStudyExpanded(study.slug)"
+                  (click)="toggleStudyDetails(study.slug)">
+                  {{ isStudyExpanded(study.slug) ? 'Hide architecture & outcomes' : 'View architecture & outcomes' }}
+                  <span aria-hidden="true">{{ isStudyExpanded(study.slug) ? '−' : '+' }}</span>
+                </button>
 
-                <!-- Measurable Outcomes -->
-                <div class="outcomes-section">
-                  <span class="section-mini-title">Key Measurable Outcomes:</span>
-                  <ul class="outcomes-list">
-                    @for (outcome of study.keyOutcomes; track outcome) {
-                      <li><span class="chk">✓</span> {{ outcome }}</li>
-                    }
-                  </ul>
-                </div>
-
-                <!-- Client Testimonial (if present) -->
-                @if (study.quote) {
-                  <div class="client-quote-box">
-                    <p class="quote-text">“{{ study.quote.text }}”</p>
-                    <div class="quote-author">
-                      <strong>{{ study.quote.author }}</strong> · <span>{{ study.quote.designation }}</span>
+                <div class="mobile-study-details" [class.mobile-expanded]="isStudyExpanded(study.slug)">
+                  <!-- Problem / Solution Dual Grid -->
+                  <div class="problem-solution-grid">
+                    <div class="ps-box problem-box">
+                      <span class="ps-label">The Challenge</span>
+                      <p>{{ study.problem }}</p>
+                    </div>
+                    <div class="ps-box solution-box">
+                      <span class="ps-label">Our Solution</span>
+                      <p>{{ study.solution }}</p>
                     </div>
                   </div>
-                }
+
+                  <!-- Measurable Outcomes -->
+                  <div class="outcomes-section">
+                    <span class="section-mini-title">Key Measurable Outcomes:</span>
+                    <ul class="outcomes-list">
+                      @for (outcome of study.keyOutcomes; track outcome) {
+                        <li><span class="chk">✓</span> {{ outcome }}</li>
+                      }
+                    </ul>
+                  </div>
+
+                  <!-- Client Testimonial (if present) -->
+                  @if (study.quote) {
+                    <div class="client-quote-box">
+                      <p class="quote-text">“{{ study.quote.text }}”</p>
+                      <div class="quote-author">
+                        <strong>{{ study.quote.author }}</strong> · <span>{{ study.quote.designation }}</span>
+                      </div>
+                    </div>
+                  }
+                </div>
 
                 <!-- Tech Stack Tags & Actions -->
                 <div class="card-footer-row">
@@ -418,6 +339,104 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
       </div>
     </section>
 
+    <!-- Why Choose Us Comparison Matrix Section -->
+    <section class="why-choose-section">
+      <div class="why-choose-container">
+        <div class="section-heading text-center">
+          <p class="eyebrow">THE NORTHLINE ADVANTAGE</p>
+          <h2>Why Clients Choose Us Over Freelancers and Big Agencies</h2>
+          <p>We eliminate agency markups, bait-and-switch staffing, and code ownership traps.</p>
+        </div>
+
+        <div class="comparison-table-wrapper">
+          <table class="comparison-table" role="table">
+            <thead>
+              <tr>
+                <th scope="col" class="comp-col-feature">What Matters to You</th>
+                <th scope="col" class="comp-col-other">Freelancers</th>
+                <th scope="col" class="comp-col-other">Traditional Big Agencies</th>
+                <th scope="col" class="comp-col-us highlight-head">⭐ Northline Software</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="feature-title">
+                  <strong>Engineering Team</strong>
+                  <small>Who actually writes and reviews your code?</small>
+                </td>
+                <td class="other-cell">Single person; unpredictable quality and availability.</td>
+                <td class="other-cell">Senior sales pitches, but junior interns build the product behind the scenes.</td>
+                <td class="us-cell">
+                  <strong>Senior Full-Stack Engineers Only</strong>
+                  <small>Hands-on Java 21 &amp; Angular 22 architects start to finish.</small>
+                </td>
+              </tr>
+              <tr>
+                <td class="feature-title">
+                  <strong>Source Code &amp; IP Ownership</strong>
+                  <small>Do you own 100% of the repository and database?</small>
+                </td>
+                <td class="other-cell">Disputed ownership or messy unversioned zip archives.</td>
+                <td class="other-cell">Proprietary licensing lock-in or expensive buyout fees.</td>
+                <td class="us-cell">
+                  <strong>100% Code Handover on Delivery</strong>
+                  <small>Full Git history, Dockerfiles, and Flyway migrations belong to you.</small>
+                </td>
+              </tr>
+              <tr>
+                <td class="feature-title">
+                  <strong>Payment &amp; Financial Risk</strong>
+                  <small>How is your budget protected against failure?</small>
+                </td>
+                <td class="other-cell">Heavy upfront deposits with no refund mechanism.</td>
+                <td class="other-cell">Fixed monthly billings regardless of sprint velocity.</td>
+                <td class="us-cell">
+                  <strong>40 / 40 / 20 Milestone Billing</strong>
+                  <small>Pay only after reviewing working software on your staging server.</small>
+                </td>
+              </tr>
+              <tr>
+                <td class="feature-title">
+                  <strong>Hardware &amp; Device Integration</strong>
+                  <small>Can they integrate physical POS and scanners?</small>
+                </td>
+                <td class="other-cell">Web-only; no experience with physical peripherals.</td>
+                <td class="other-cell">High billable rates for custom device integration.</td>
+                <td class="us-cell">
+                  <strong>Deep Hardware POS &amp; Barcode Mastery</strong>
+                  <small>Proven integration with Zebra scanners, thermal ESC/POS printers, and IoT.</small>
+                </td>
+              </tr>
+              <tr>
+                <td class="feature-title">
+                  <strong>Confidentiality &amp; Legal Protection</strong>
+                  <small>Is your proprietary business logic safe?</small>
+                </td>
+                <td class="other-cell">Informal promises; rarely legally enforceable.</td>
+                <td class="other-cell">Bureaucratic legal reviews taking weeks to execute.</td>
+                <td class="us-cell">
+                  <strong>Mutual NDA Signed on Day 1</strong>
+                  <small>Full confidentiality executed before sharing detailed specs.</small>
+                </td>
+              </tr>
+              <tr>
+                <td class="feature-title">
+                  <strong>Post-Launch Technical Support</strong>
+                  <small>What happens when a critical issue arises?</small>
+                </td>
+                <td class="other-cell">Often disappears after final payment is made.</td>
+                <td class="other-cell">Tier-1 ticketing queues with 48–72 hour delays.</td>
+                <td class="us-cell">
+                  <strong>30-Day Warranty + Direct WhatsApp Access</strong>
+                  <small>Immediate bug resolution and direct contact with your tech lead.</small>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- Bottom Consultation CTA -->
     <section class="portfolio-cta-banner">
       <div class="cta-inner">
@@ -436,7 +455,7 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
     .portfolio-hero {
       background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.15), transparent 70%), #0f172a;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 4rem 1.5rem 3.5rem 1.5rem;
+      padding: 2.75rem 1.5rem 2.25rem 1.5rem;
       text-align: center;
     }
     .hero-container {
@@ -485,8 +504,9 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
     /* Why Choose Us Section */
     .why-choose-section {
       background: #0b1120;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 4.5rem 1.5rem;
+      padding: 3rem 1.5rem;
     }
     .why-choose-container {
       max-width: 1200px;
@@ -494,7 +514,7 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
     }
     .text-center {
       text-align: center;
-      margin-bottom: 3rem;
+      margin-bottom: 1.75rem;
     }
     .text-center h2 {
       font-size: 2.2rem;
@@ -573,7 +593,7 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
     .portfolio-showcase-section {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 4.5rem 1.5rem;
+      padding: 2.75rem 1.5rem;
     }
     /* Filter Pills with Counts matching tech2software styling */
     .portfolio-filter-pills {
@@ -581,7 +601,7 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
       justify-content: center;
       flex-wrap: wrap;
       gap: 0.65rem;
-      margin-bottom: 3rem;
+      margin-bottom: 1.75rem;
     }
     .portfolio-filter-pills button {
       background: #0f172a;
@@ -626,16 +646,41 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
       gap: 2.5rem;
     }
     .case-study-showcase-card {
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
+      background: rgba(13, 21, 38, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 42px rgba(0, 0, 0, 0.4);
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      will-change: transform;
     }
     .case-study-showcase-card:hover {
-      border-color: rgba(56, 189, 248, 0.4);
-      transform: translateY(-2px);
+      border-color: rgba(96, 165, 250, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 56px rgba(37, 99, 235, 0.22);
+    }
+    .device-bezel-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0 0 0.65rem 0;
+      margin-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .device-bezel-bar .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .device-bezel-bar .dot.red { background: #ef4444; }
+    .device-bezel-bar .dot.amber { background: #f59e0b; }
+    .device-bezel-bar .dot.green { background: #10b981; }
+    .bezel-url {
+      margin-left: 0.5rem;
+      font-size: 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #64748b;
     }
     .card-top-stripe {
       height: 4px;
@@ -644,15 +689,16 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
 
     /* Micro-UI Visual Previews (~140-160px Tall Realistic Status Box) */
     .card-micro-preview {
-      background: #090e17;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 1.15rem 1.5rem;
-      min-height: 145px;
+      background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.12), #070c17 75%);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      padding: 1.25rem 1.5rem;
+      min-height: 155px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       position: relative;
       overflow: hidden;
+      transform: translateZ(14px);
     }
     .micro-preview-inner {
       width: 100%;
@@ -1103,12 +1149,78 @@ import { caseStudyDrafts, CaseStudyDraft } from './content-drafts';
       background: #15803d !important;
     }
 
+    .mobile-study-toggle {
+      display: none;
+    }
+
     @media (max-width: 768px) {
-      .portfolio-hero h1 { font-size: 2rem; }
+      .portfolio-hero { padding: 1.25rem 1rem 1.15rem; }
+      .portfolio-hero h1 { font-size: 1.55rem; margin-bottom: 0.55rem; }
+      .hero-intro { font-size: 0.88rem; margin-bottom: 0.85rem; }
+      .portfolio-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+      .metric-card { padding: 0.65rem 0.5rem; }
+      .metric-val { font-size: 1.25rem; }
+      .metric-sub { font-size: 0.75rem; }
+      .portfolio-showcase-section,
+      .why-choose-section { padding: 1.35rem 1rem; }
+      .text-center { margin-bottom: 1rem; }
+      .text-center h2 { font-size: 1.38rem; }
+      .text-center p { font-size: 0.86rem; }
+      .portfolio-cta-banner { padding: 1.5rem 1rem; }
+      .cta-inner h2 { font-size: 1.45rem; }
+      .cta-inner p { font-size: 0.9rem; margin-bottom: 1rem; }
+      .portfolio-filter-pills {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 0.35rem;
+        margin-bottom: 1rem;
+        scrollbar-width: none;
+      }
+      .portfolio-filter-pills button { flex-shrink: 0; padding: 0.45rem 0.85rem; font-size: 0.8rem; }
+      .case-studies-cards-list {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 0.85rem;
+        padding-bottom: 0.75rem;
+        -webkit-overflow-scrolling: touch;
+      }
+      .case-study-showcase-card {
+        flex: 0 0 min(86%, 330px);
+        max-width: min(86%, 330px);
+        scroll-snap-align: start;
+      }
+      .card-micro-preview { display: none; }
+      .mobile-study-toggle {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 0;
+        margin: 0.35rem 0 0.65rem;
+        border: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: transparent;
+        color: #7dd3fc;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .mobile-study-details:not(.mobile-expanded) { display: none; }
+      .tech-stack-pills { display: none; }
       .problem-solution-grid { grid-template-columns: 1fr; }
-      .card-footer-row { flex-direction: column; align-items: flex-start; }
+      .card-footer-row { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
       .study-actions { width: 100%; justify-content: flex-start; }
-      .card-main-content { padding: 1.5rem; }
+      .card-main-content { padding: 1rem; }
+      .study-title { font-size: 1.08rem; }
+      .comparison-table th,
+      .comparison-table td { padding: 0.55rem 0.6rem; font-size: 0.76rem; }
+      .feature-title small,
+      .us-cell small { display: none; }
     }
   `]
 })
@@ -1117,6 +1229,37 @@ export class PortfolioComponent {
   readonly caseStudies: readonly CaseStudyDraft[] = caseStudyDrafts;
 
   selectedCategory: string = 'all';
+  private readonly expandedStudies = new Set<string>();
+  private readonly cardTilts = new Map<string, string>();
+
+  cardTransform(slug: string): string {
+    return this.cardTilts.get(slug) ?? '';
+  }
+
+  onCardMove(ev: MouseEvent, slug: string): void {
+    const el = ev.currentTarget as HTMLElement | null;
+    if (!el || window.innerWidth <= 768) return;
+    const rect = el.getBoundingClientRect();
+    const rx = (((ev.clientY - rect.top) / rect.height) - 0.5) * -4.5;
+    const ry = (((ev.clientX - rect.left) / rect.width) - 0.5) * 4.5;
+    this.cardTilts.set(slug, `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`);
+  }
+
+  onCardLeave(slug: string): void {
+    this.cardTilts.delete(slug);
+  }
+
+  isStudyExpanded(slug: string): boolean {
+    return this.expandedStudies.has(slug);
+  }
+
+  toggleStudyDetails(slug: string): void {
+    if (this.expandedStudies.has(slug)) {
+      this.expandedStudies.delete(slug);
+    } else {
+      this.expandedStudies.add(slug);
+    }
+  }
 
   get filteredStudies(): readonly CaseStudyDraft[] {
     if (this.selectedCategory === 'all') return this.caseStudies;
@@ -1124,7 +1267,8 @@ export class PortfolioComponent {
   }
 
   getStudyWhatsApp(title: string): string {
-    const text = encodeURIComponent(`Hi, I saw your case study for "${title}" on your portfolio. We are planning a similar project and would like to discuss architecture and scope.`);
-    return `https://wa.me/917013631398?text=${text}`;
+    return this.settings.buildWhatsAppUrl(
+      `Hi, I saw your case study for "${title}" on your portfolio. We are planning a similar project and would like to discuss architecture and scope.`
+    );
   }
 }
