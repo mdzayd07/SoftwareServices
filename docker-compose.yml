@@ -59,7 +59,7 @@ services:
       TZ: Asia/Kolkata
       PORT: 4000
       NODE_ENV: production
-      NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-*}
     networks:
       - northline_net
 
