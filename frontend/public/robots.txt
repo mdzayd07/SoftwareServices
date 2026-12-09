@@ -1,4 +1,4 @@
+# Draft site: disallow all crawlers until copy, legal pages, and domain are approved.
+# At launch, replace Disallow: / with Allow: / and add Sitemap: https://your-domain/sitemap.xml
 User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /api/
+Disallow: /

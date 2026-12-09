@@ -47,8 +47,6 @@ import { SiteSettingsService } from './site-settings.service';
         <nav class="desktop-nav" id="main-navigation" aria-label="Main navigation">
           <a routerLink="/services" routerLinkActive="active-link">Services</a>
           <a routerLink="/portfolio" routerLinkActive="active-link">Works</a>
-          <a routerLink="/pricing" routerLinkActive="active-link">Pricing</a>
-          <a routerLink="/pricing" fragment="estimator">Cost Estimator</a>
           <a routerLink="/banking-domain-experience" routerLinkActive="active-link">Domain Experience</a>
           <a routerLink="/about" routerLinkActive="active-link">About</a>
           <a routerLink="/insights" routerLinkActive="active-link">Insights</a>
@@ -76,8 +74,6 @@ import { SiteSettingsService } from './site-settings.service';
         <div class="mobile-nav-drawer" role="navigation" aria-label="Mobile navigation">
           <a routerLink="/services" (click)="closeMobileMenu()">Services Catalog</a>
           <a routerLink="/portfolio" (click)="closeMobileMenu()">Production Works &amp; Case Studies</a>
-          <a routerLink="/pricing" (click)="closeMobileMenu()">Pricing &amp; Milestone Packages</a>
-          <a routerLink="/pricing" fragment="estimator" (click)="closeMobileMenu()">Project Cost Estimator</a>
           <a routerLink="/banking-domain-experience" (click)="closeMobileMenu()">Domain Experience</a>
           <a routerLink="/about" (click)="closeMobileMenu()">About Our Team</a>
           <a routerLink="/insights" (click)="closeMobileMenu()">Technical Insights</a>
@@ -129,11 +125,10 @@ import { SiteSettingsService } from './site-settings.service';
         <div class="footer-col">
           <strong>Planning &amp; Tools</strong>
           <a routerLink="/portfolio">Production Works &amp; Case Studies</a>
-          <a routerLink="/pricing">Pricing &amp; Packages</a>
-          <a routerLink="/pricing" fragment="estimator">Project Scope &amp; Cost Estimator</a>
           <a routerLink="/banking-domain-experience">Banking &amp; Enterprise Experience</a>
           <a routerLink="/insights">Technical Articles &amp; Insights</a>
           <a routerLink="/about">About Our Delivery Team</a>
+          <a routerLink="/contact">Book Free Consultation</a>
         </div>
 
         <div class="footer-col">

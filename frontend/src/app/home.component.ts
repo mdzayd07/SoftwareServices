@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { caseStudyDrafts, packagedTiers, serviceDrafts } from './content-drafts';
-import { ProjectEstimatorComponent } from './project-estimator.component';
+import { caseStudyDrafts, serviceDrafts } from './content-drafts';
 import { SiteSettingsService } from './site-settings.service';
 import { Architecture3dComponent } from './three/architecture-3d.component';
 import { HeroWorkspace3dComponent } from './three/hero-workspace-3d.component';
@@ -15,7 +14,6 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
   imports: [
     CommonModule,
     RouterLink,
-    ProjectEstimatorComponent,
     HeroWorkspace3dComponent,
     ServiceObject3dComponent,
     Architecture3dComponent,
@@ -39,8 +37,8 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
 
           <!-- Direct Hero Action Pill Buttons -->
           <div class="hero-actions">
-            <a class="hero-pill-primary" routerLink="/pricing" fragment="estimator">
-              Calculate Project Cost &amp; Scope <span aria-hidden="true">↓</span>
+            <a class="hero-pill-primary" routerLink="/contact">
+              Book Free Consultation <span aria-hidden="true">↗</span>
             </a>
             <a class="hero-pill-whatsapp" [href]="settings.whatsappUrl" target="_blank" rel="noopener noreferrer">
               Chat on WhatsApp 💬
@@ -85,12 +83,8 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
       </div>
     </section>
 
-    <!-- Interactive Project Scope & Cost Estimator Component -->
-    <site-project-estimator [mobileCollapsible]="true"></site-project-estimator>
-
     <nav class="mobile-home-links" aria-label="Quick navigation">
       <a routerLink="/services">Services →</a>
-      <a routerLink="/pricing">Pricing →</a>
       <a routerLink="/portfolio">Works →</a>
       <a routerLink="/contact">Contact →</a>
     </nav>
@@ -151,58 +145,6 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
           </article>
         }
       </div>
-    </section>
-
-    <!-- Packaged Tiers & Pricing Models -->
-    <section class="pricing-section" id="pricing">
-      <div class="section-heading pricing-heading">
-        <div>
-          <p class="eyebrow">TRANSPARENT PACKAGES · NO HIDDEN COSTS</p>
-          <h2>Predictable Pricing Built on Milestone Deliverables.</h2>
-        </div>
-        <p>Fixed-scope delivery packages or monthly engineering pods. <a routerLink="/pricing" class="section-more-link">See all web, mobile &amp; SaaS packages →</a></p>
-      </div>
-
-      <div class="pricing-grid">
-        @for (tier of tiers; track tier.id) {
-          <article class="price-card" [class.featured-price]="tier.featured">
-            @if (tier.badge) {
-              <div class="featured-badge">{{ tier.badge }}</div>
-            }
-            <p class="price-label">{{ tier.name }}</p>
-            <p class="price-value">{{ tier.priceINR }}</p>
-            <p class="price-unit">{{ tier.duration }} · 40/40/20 milestone billing</p>
-            <p class="tier-tagline">{{ tier.tagline }}</p>
-
-            <button
-              type="button"
-              class="mobile-expand-toggle"
-              [attr.aria-expanded]="isTierExpanded(tier.id)"
-              [attr.aria-controls]="'tier-details-' + tier.id"
-              (click)="toggleTierDetails(tier.id)">
-              {{ isTierExpanded(tier.id) ? 'Hide deliverables' : 'View key deliverables' }}
-              <span aria-hidden="true">{{ isTierExpanded(tier.id) ? '−' : '+' }}</span>
-            </button>
-            <div class="mobile-tier-details" [class.mobile-expanded]="isTierExpanded(tier.id)" [id]="'tier-details-' + tier.id">
-              <div class="tier-deliverables">
-                <strong>Key Deliverables:</strong>
-                <ul>
-                  @for (d of tier.deliverables.slice(0, 4); track d) {
-                    <li>✓ {{ d }}</li>
-                  }
-                </ul>
-              </div>
-            </div>
-
-            <a class="button tier-cta-btn" routerLink="/contact" [queryParams]="{ package: tier.id }">
-              {{ tier.ctaText }} <span aria-hidden="true">↗</span>
-            </a>
-          </article>
-        }
-      </div>
-      <p class="pricing-footnote">
-        * Estimates in INR. All fixed projects include 100% source code handover, deployment scripts, and a 30-day post-launch warranty.
-      </p>
     </section>
 
     <!-- Interactive 3D Software Architecture Pipeline -->
@@ -543,7 +485,7 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
 
     .home-hero {
       display: grid;
-      grid-template-columns: 0.98fr 1.02fr;
+      grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
       align-items: center;
       gap: 2rem;
       max-width: 1240px;
@@ -551,6 +493,12 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
       padding: 1.75rem max(5vw, 20px) 2.25rem;
       position: relative;
       z-index: 3;
+    }
+
+    .hero-copy,
+    site-hero-workspace-3d {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .hero-main-title {
@@ -1534,7 +1482,7 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
     }
     @media (max-width: 900px) {
       .home-hero {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 2.5rem;
       }
     }
@@ -1554,11 +1502,13 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
 
       .hero-top-badge {
         max-width: 100%;
-        font-size: 0.6rem;
-        letter-spacing: 0.05em;
+        font-size: 0.62rem;
+        letter-spacing: 0.04em;
         line-height: 1.35;
-        padding: 0.3rem 0.6rem;
+        padding: 0.3rem 0.65rem;
         margin-bottom: 0.6rem;
+        white-space: normal;
+        flex-wrap: wrap;
       }
 
       .hero-main-title {
@@ -1618,11 +1568,6 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
 
       .hero-panel {
         display: none;
-      }
-
-      site-project-estimator {
-        display: block;
-        padding: 0 0.85rem;
       }
 
       .panel-topline {
@@ -1890,14 +1835,12 @@ import { TechStack3dComponent } from './three/tech-stack-3d.component';
 export class HomeComponent {
   readonly settings = inject(SiteSettingsService);
   readonly services = serviceDrafts;
-  readonly tiers = packagedTiers;
   readonly caseStudies = caseStudyDrafts;
   activeCraftTab: 'fintech' | 'architecture' | 'devops' = 'fintech';
   activeService3d = 'custom-software-development';
   showAllServices = false;
   showAllCaseStudies = false;
   private readonly expandedServices = new Set<string>();
-  private readonly expandedTiers = new Set<string>();
   private readonly expandedCaseStudies = new Set<string>();
 
   get visibleServices() {
@@ -1923,14 +1866,6 @@ export class HomeComponent {
 
   toggleServiceDetails(slug: string): void {
     this.toggleExpanded(this.expandedServices, slug);
-  }
-
-  isTierExpanded(id: string): boolean {
-    return this.expandedTiers.has(id);
-  }
-
-  toggleTierDetails(id: string): void {
-    this.toggleExpanded(this.expandedTiers, id);
   }
 
   isCaseStudyExpanded(slug: string): boolean {

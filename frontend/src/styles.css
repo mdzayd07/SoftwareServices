@@ -30,6 +30,13 @@ body {
   line-height: 1.6;
 }
 
+site-root,
+main {
+  display: block;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 a {
   color: inherit;
   transition: color 0.2s ease;
@@ -883,7 +890,6 @@ p {
   }
   .page-hero,
   .content-section,
-  .pricing-section,
   .final-cta {
     padding: 1.5rem 1rem;
   }

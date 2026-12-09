@@ -286,12 +286,13 @@ const TECH_ITEMS: TechStackItem[] = [
 
     @media (max-width: 900px) {
       .tech-stage-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     @media (max-width: 640px) {
       .tech-canvas-host {
         height: 245px;
+        touch-action: pan-y;
       }
       .tech-topbar small {
         display: none;

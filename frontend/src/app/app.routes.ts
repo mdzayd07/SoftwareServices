@@ -6,7 +6,6 @@ import { ServiceDetailComponent } from './service-detail.component';
 import { ContactComponent } from './contact.component';
 import { AdminComponent } from './admin.component';
 import { ArticleDetailComponent } from './article-detail.component';
-import { PricingComponent } from './pricing.component';
 import { PortfolioComponent } from './portfolio.component';
 
 export const routes: Routes = [
@@ -21,7 +20,7 @@ export const routes: Routes = [
   { path: 'services/:slug', component: ServiceDetailComponent, title: 'Service Details | Northline Software' },
   { path: 'portfolio', component: PortfolioComponent, title: 'Works & Case Studies | Proven Production Systems' },
   { path: 'works', redirectTo: 'portfolio', pathMatch: 'full' },
-  { path: 'pricing', component: PricingComponent, title: 'Pricing & Packages | Transparent Milestone Billing' },
+  { path: 'pricing', redirectTo: 'contact', pathMatch: 'full' },
   {
     path: 'banking-domain-experience', component: PublicPageComponent, title: 'Banking Domain Experience | Northline Software',
     data: {

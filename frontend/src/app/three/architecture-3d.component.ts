@@ -379,7 +379,7 @@ const ARCH_LAYERS: ArchLayerSpec[] = [
 
     @media (max-width: 900px) {
       .arch-stage-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     @media (max-width: 640px) {
@@ -400,6 +400,7 @@ const ARCH_LAYERS: ArchLayerSpec[] = [
       }
       .arch-canvas-host {
         height: 245px;
+        touch-action: pan-y;
       }
       .canvas-topbar small {
         display: none;

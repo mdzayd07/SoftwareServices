@@ -34,7 +34,7 @@ public class ApiSecurityConfig {
             @Value("${app.admin.email:}") String email,
             @Value("${app.admin.password:}") String password,
             PasswordEncoder passwordEncoder) {
-        log.info("Admin user configured: email='{}', passwordLength={}", email, password.length());
+        log.info("Admin authentication configured: {}", (!email.isBlank() && !password.isBlank()));
         if (email.isBlank() || password.isBlank()) {
             return username -> { throw new UsernameNotFoundException("Administrator is not configured"); };
         }

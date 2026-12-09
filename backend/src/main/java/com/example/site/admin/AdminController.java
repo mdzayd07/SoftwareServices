@@ -37,9 +37,10 @@ public class AdminController {
     @PatchMapping("/leads/status")
     public Map<String,String> updateLead(@Valid @RequestBody LeadStatusChange change) {
         if (!LEAD_STATES.contains(change.status())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid lead status");
-        int updated = db.update("UPDATE lead SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?", change.status(), UUID.fromString(change.id()));
+        UUID leadId = parseUuid(change.id());
+        int updated = db.update("UPDATE lead SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?", change.status(), leadId);
         if (updated == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lead not found");
-        db.update("INSERT INTO audit_event (action,entity_type,entity_id) VALUES (?,?,?)", "LEAD_STATUS_CHANGED", "lead", UUID.fromString(change.id()));
+        db.update("INSERT INTO audit_event (action,entity_type,entity_id) VALUES (?,?,?)", "LEAD_STATUS_CHANGED", "lead", leadId);
         return Map.of("status", change.status());
     }
 
@@ -50,8 +51,9 @@ public class AdminController {
     public Map<String,String> saveService(@Valid @RequestBody ServiceContent content) {
         requireContentStatus(content.status());
         String id = content.id() == null || content.id().isBlank() ? UUID.randomUUID().toString() : content.id();
+        UUID serviceId = parseUuid(id);
         db.update("INSERT INTO service_content (id,slug,title,summary,body,category,sort_order,status,seo_title,seo_description) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO UPDATE SET title=EXCLUDED.title,summary=EXCLUDED.summary,body=EXCLUDED.body,category=EXCLUDED.category,sort_order=EXCLUDED.sort_order,status=EXCLUDED.status,seo_title=EXCLUDED.seo_title,seo_description=EXCLUDED.seo_description,updated_at=CURRENT_TIMESTAMP,published_at=CASE WHEN EXCLUDED.status='PUBLISHED' THEN COALESCE(service_content.published_at,CURRENT_TIMESTAMP) ELSE NULL END",
-                UUID.fromString(id), content.slug(), content.title(), content.summary(), content.body(), content.category(), content.sortOrder(), content.status(), content.seoTitle(), content.seoDescription());
+                serviceId, content.slug(), content.title(), content.summary(), content.body(), content.category(), content.sortOrder(), content.status(), content.seoTitle(), content.seoDescription());
         audit("SERVICE_SAVED", "service_content", id); return Map.of("id", id);
     }
 
@@ -62,8 +64,9 @@ public class AdminController {
     public Map<String,String> saveArticle(@Valid @RequestBody ArticleContent content) {
         requireContentStatus(content.status());
         String id = content.id() == null || content.id().isBlank() ? UUID.randomUUID().toString() : content.id();
+        UUID articleId = parseUuid(id);
         db.update("INSERT INTO article_content (id,slug,title,excerpt,body,author_display_name,topic,status,seo_title,seo_description) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO UPDATE SET title=EXCLUDED.title,excerpt=EXCLUDED.excerpt,body=EXCLUDED.body,author_display_name=EXCLUDED.author_display_name,topic=EXCLUDED.topic,status=EXCLUDED.status,seo_title=EXCLUDED.seo_title,seo_description=EXCLUDED.seo_description,updated_at=CURRENT_TIMESTAMP,published_at=CASE WHEN EXCLUDED.status='PUBLISHED' THEN COALESCE(article_content.published_at,CURRENT_TIMESTAMP) ELSE NULL END",
-                UUID.fromString(id), content.slug(), content.title(), content.excerpt(), content.body(), content.authorDisplayName(), content.topic(), content.status(), content.seoTitle(), content.seoDescription());
+                articleId, content.slug(), content.title(), content.excerpt(), content.body(), content.authorDisplayName(), content.topic(), content.status(), content.seoTitle(), content.seoDescription());
         audit("ARTICLE_SAVED", "article_content", id); return Map.of("id", id);
     }
 
@@ -74,8 +77,9 @@ public class AdminController {
     public Map<String,String> saveFaq(@Valid @RequestBody FaqContent content) {
         requireContentStatus(content.status());
         String id=content.id()==null||content.id().isBlank()?UUID.randomUUID().toString():content.id();
+        UUID faqId = parseUuid(id);
         db.update("INSERT INTO faq (id,question,answer,sort_order,status) VALUES (?,?,?,?,?) ON CONFLICT (id) DO UPDATE SET question=EXCLUDED.question,answer=EXCLUDED.answer,sort_order=EXCLUDED.sort_order,status=EXCLUDED.status",
-                UUID.fromString(id),content.question(),content.answer(),content.sortOrder(),content.status());
+                faqId,content.question(),content.answer(),content.sortOrder(),content.status());
         audit("FAQ_SAVED","faq",id);return Map.of("id",id);
     }
 
@@ -99,7 +103,14 @@ public class AdminController {
     }
 
     private void requireContentStatus(String status) { if (!CONTENT_STATES.contains(status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid content status"); }
-    private void audit(String action, String type, String id) { db.update("INSERT INTO audit_event (action,entity_type,entity_id) VALUES (?,?,?)", action, type, UUID.fromString(id)); }
+    private UUID parseUuid(String raw) {
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid identifier");
+        }
+    }
+    private void audit(String action, String type, String id) { db.update("INSERT INTO audit_event (action,entity_type,entity_id) VALUES (?,?,?)", action, type, parseUuid(id)); }
 
     public record LeadStatusChange(@NotBlank String id, @NotBlank String status) {}
     public record ServiceContent(String id, @NotBlank @Size(max=160) String slug, @NotBlank @Size(max=200) String title, @NotBlank @Size(max=500) String summary, @NotBlank String body, @NotBlank @Size(max=80) String category, int sortOrder, @NotBlank String status, @Size(max=200) String seoTitle, @Size(max=320) String seoDescription) {}

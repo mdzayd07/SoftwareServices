@@ -199,10 +199,18 @@ const WORKSPACE_NODES: Record<string, WorkspaceNodeInfo> = {
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+    }
     .hero-3d-shell {
       position: relative;
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
       background: transparent;
       border-radius: 22px;
       padding: 0.25rem;
@@ -437,6 +445,7 @@ const WORKSPACE_NODES: Record<string, WorkspaceNodeInfo> = {
       }
       .hero-3d-canvas-host {
         height: 265px;
+        touch-action: pan-y;
       }
       .workspace-hud {
         margin-top: 0.3rem;

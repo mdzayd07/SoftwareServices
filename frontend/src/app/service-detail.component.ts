@@ -46,7 +46,6 @@ import { ServiceObject3dComponent } from './three/service-object-3d.component';
               <div class="guarantee-pill">🛡️ 100% Code &amp; IP Handover</div>
               <div class="guarantee-pill">💼 40/40/20 Milestone Billing</div>
               <div class="guarantee-pill">🔒 Mutual NDA Protected</div>
-              <div class="guarantee-pill">💰 From {{ service.estimatedBudget }}</div>
             </div>
 
             <div class="service-detail-grid">
@@ -85,9 +84,6 @@ import { ServiceObject3dComponent } from './three/service-object-3d.component';
               </a>
               <a class="button wa-cta" [href]="getServiceWhatsAppUrl(service)" target="_blank" rel="noopener noreferrer">
                 Discuss on WhatsApp 💬
-              </a>
-              <a class="text-link" routerLink="/" fragment="estimator">
-                Calculate with Estimator &rarr;
               </a>
             </div>
           </section>
@@ -244,7 +240,6 @@ export class ServiceDetailComponent implements OnInit {
     return this.settings.buildWhatsAppUrl(
       `Hi, I am interested in your ${service.title} service.\n` +
       `Category: ${service.category}\n` +
-      `Typical budget: ${service.estimatedBudget}\n` +
       `Please let me know how we can get started.`
     );
   }

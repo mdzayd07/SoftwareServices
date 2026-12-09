@@ -179,7 +179,7 @@ interface PublicPageData {
             <p class="eyebrow">FULL-STACK SOLUTIONS</p>
             <h2>Specialized Engineering Offerings</h2>
           </div>
-          <a class="button" routerLink="/pricing" fragment="estimator">Launch Cost Estimator ↗</a>
+          <a class="button" routerLink="/contact">Book Free Consultation ↗</a>
         </div>
 
         <site-service-object-3d></site-service-object-3d>
@@ -189,7 +189,6 @@ interface PublicPageData {
             <article class="service-card">
               <div class="card-header-row">
                 <span class="card-index">{{ service.category }}</span>
-                <span class="budget-tag">{{ service.estimatedBudget }}</span>
               </div>
               <h2>{{ service.title }}</h2>
               <p class="service-tagline-text"><strong>{{ service.tagline }}</strong></p>
