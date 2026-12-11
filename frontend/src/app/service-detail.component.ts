@@ -6,11 +6,12 @@ import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { serviceDrafts, ServiceDraft } from './content-drafts';
 import { SiteSettingsService } from './site-settings.service';
+import { ServiceObject3dComponent } from './three/service-object-3d.component';
 
 @Component({
   selector: 'site-service-detail',
   standalone: true,
-  imports: [AsyncPipe, CommonModule, RouterLink],
+  imports: [AsyncPipe, CommonModule, RouterLink, ServiceObject3dComponent],
   template: `
     @if (route.paramMap | async; as params) {
       @if (findService(params.get('slug')); as service) {
@@ -39,11 +40,12 @@ import { SiteSettingsService } from './site-settings.service';
             <p class="intro">{{ service.tagline }}</p>
             <p class="service-problem-callout"><strong>The Problem We Solve:</strong> {{ service.problem }}</p>
 
+            <site-service-object-3d [activeServiceSlug]="service.slug" [showSelector]="false"></site-service-object-3d>
+
             <div class="service-guarantees-bar">
               <div class="guarantee-pill">🛡️ 100% Code &amp; IP Handover</div>
               <div class="guarantee-pill">💼 40/40/20 Milestone Billing</div>
               <div class="guarantee-pill">🔒 Mutual NDA Protected</div>
-              <div class="guarantee-pill">💰 From {{ service.estimatedBudget }}</div>
             </div>
 
             <div class="service-detail-grid">
@@ -82,9 +84,6 @@ import { SiteSettingsService } from './site-settings.service';
               </a>
               <a class="button wa-cta" [href]="getServiceWhatsAppUrl(service)" target="_blank" rel="noopener noreferrer">
                 Discuss on WhatsApp 💬
-              </a>
-              <a class="text-link" href="/#estimator">
-                Calculate with Estimator &rarr;
               </a>
             </div>
           </section>
@@ -238,12 +237,10 @@ export class ServiceDetailComponent implements OnInit {
   }
 
   getServiceWhatsAppUrl(service: ServiceDraft): string {
-    const text = encodeURIComponent(
+    return this.settings.buildWhatsAppUrl(
       `Hi, I am interested in your ${service.title} service.\n` +
       `Category: ${service.category}\n` +
-      `Typical budget: ${service.estimatedBudget}\n` +
       `Please let me know how we can get started.`
     );
-    return `https://wa.me/917013631398?text=${text}`;
   }
 }

@@ -1,14 +1,24 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { caseStudyDrafts, packagedTiers, serviceDrafts } from './content-drafts';
-import { ProjectEstimatorComponent } from './project-estimator.component';
+import { caseStudyDrafts, serviceDrafts } from './content-drafts';
 import { SiteSettingsService } from './site-settings.service';
+import { Architecture3dComponent } from './three/architecture-3d.component';
+import { HeroWorkspace3dComponent } from './three/hero-workspace-3d.component';
+import { ServiceObject3dComponent } from './three/service-object-3d.component';
+import { TechStack3dComponent } from './three/tech-stack-3d.component';
 
 @Component({
   selector: 'site-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, ProjectEstimatorComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    HeroWorkspace3dComponent,
+    ServiceObject3dComponent,
+    Architecture3dComponent,
+    TechStack3dComponent,
+  ],
   template: `
     <!-- High-Converting Cosmic Hero Section -->
     <section class="home-hero-section">
@@ -27,8 +37,8 @@ import { SiteSettingsService } from './site-settings.service';
 
           <!-- Direct Hero Action Pill Buttons -->
           <div class="hero-actions">
-            <a class="hero-pill-primary" routerLink="/pricing" fragment="estimator">
-              Calculate Project Cost &amp; Scope <span aria-hidden="true">↓</span>
+            <a class="hero-pill-primary" routerLink="/contact">
+              Book Free Consultation <span aria-hidden="true">↗</span>
             </a>
             <a class="hero-pill-whatsapp" [href]="settings.whatsappUrl" target="_blank" rel="noopener noreferrer">
               Chat on WhatsApp 💬
@@ -61,52 +71,8 @@ import { SiteSettingsService } from './site-settings.service';
           </div>
         </div>
 
-        <!-- Right Column: Engineering Capacity Snapshot Card -->
-        <aside class="hero-panel" aria-label="Engineering Capacity Snapshot">
-          <div class="panel-topline">
-            <span class="status-dot"></span>
-            <span>CAPACITY STATUS</span>
-            <span class="panel-badge-avail">Q4 SLOTS OPEN</span>
-          </div>
-
-          <div class="panel-row">
-            <span class="panel-label">Primary Stack</span>
-            <div class="panel-stack-tags">
-              <span class="tech-tag">Java 21</span>
-              <span class="tech-tag">Spring Boot 4</span>
-              <span class="tech-tag">Angular 22</span>
-            </div>
-          </div>
-
-          <div class="panel-row">
-            <span class="panel-label">Design Rigor</span>
-            <strong class="panel-value">HLD &amp; LLD Blueprints First</strong>
-          </div>
-
-          <div class="panel-row">
-            <span class="panel-label">Cloud &amp; DevOps</span>
-            <div class="panel-stack-tags">
-              <span class="tech-tag">Docker</span>
-              <span class="tech-tag">AWS</span>
-              <span class="tech-tag">PostgreSQL</span>
-            </div>
-          </div>
-
-          <div class="panel-row">
-            <span class="panel-label">Delivery Model</span>
-            <strong class="panel-value">Fixed-Scope MVP · Monthly Pod</strong>
-          </div>
-
-          <div class="panel-row">
-            <span class="panel-label">Typical Turnaround</span>
-            <strong class="panel-value">3 to 6 Weeks to Production</strong>
-          </div>
-
-          <div class="panel-highlight-box">
-            <p>🎯 <strong>Free 30-Minute Architecture Review:</strong> Discuss database schema, tech stack trade-offs, and fixed milestone pricing with our technical lead.</p>
-          </div>
-          <div class="panel-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        </aside>
+        <!-- Right Column: Interactive 3D Engineering Workspace -->
+        <site-hero-workspace-3d></site-hero-workspace-3d>
       </div>
 
       <!-- Signature Curved Divider Transition -->
@@ -117,8 +83,11 @@ import { SiteSettingsService } from './site-settings.service';
       </div>
     </section>
 
-    <!-- Interactive Project Scope & Cost Estimator Component -->
-    <site-project-estimator></site-project-estimator>
+    <nav class="mobile-home-links" aria-label="Quick navigation">
+      <a routerLink="/services">Services →</a>
+      <a routerLink="/portfolio">Works →</a>
+      <a routerLink="/contact">Contact →</a>
+    </nav>
 
     <!-- Core Services Overview Grid -->
     <section class="content-section home-services" id="services">
@@ -127,12 +96,25 @@ import { SiteSettingsService } from './site-settings.service';
           <p class="eyebrow">SERVICES &amp; SPECIALTIES</p>
           <h2>End-to-End Software Engineering for Modern Businesses.</h2>
         </div>
-        <p>From initial architecture blueprints to full-scale multi-tenant SaaS and hardware integrations.</p>
+        <div class="section-heading-actions">
+          <p>From initial architecture blueprints to multi-tenant SaaS and hardware integrations.</p>
+          <div class="section-inline-links">
+            <button type="button" class="inline-filter-btn" (click)="showAllServices = !showAllServices">
+              {{ showAllServices ? 'Show top 3 services' : 'Preview all ' + services.length + ' here' }}
+            </button>
+            <a routerLink="/services" class="section-more-link">Full catalog →</a>
+          </div>
+        </div>
       </div>
 
+      <site-service-object-3d
+        [activeServiceSlug]="activeService3d"
+        (serviceSelected)="activeService3d = $event">
+      </site-service-object-3d>
+
       <div class="service-grid">
-        @for (service of services; track service.slug) {
-          <article class="service-card modern-service-card" [class.mobile-featured-service]="isMobileFeaturedService(service.slug)">
+        @for (service of visibleServices; track service.slug) {
+          <article class="service-card modern-service-card" [class.mobile-featured-service]="isMobileFeaturedService(service.slug)" [class.active-3d-card]="activeService3d === service.slug">
             <div class="card-header-row">
               <span class="card-category-tag">{{ service.category }}</span>
               <span class="card-est-badge">{{ service.timeline }}</span>
@@ -157,286 +139,226 @@ import { SiteSettingsService } from './site-settings.service';
               </ul>
             </div>
             <div class="card-bottom-action">
-              <span class="service-price-hint">From {{ service.estimatedBudget }}</span>
-              <a [routerLink]="['/services', service.slug]" class="service-link">View Details <span aria-hidden="true">&rarr;</span></a>
+              <button type="button" class="inspect-3d-btn" (click)="activeService3d = service.slug">3D View</button>
+              <a [routerLink]="['/services', service.slug]" class="service-link">Details <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
         }
       </div>
     </section>
 
-    <!-- Packaged Tiers & Pricing Models -->
-    <section class="pricing-section" id="pricing">
-      <div class="section-heading pricing-heading">
+    <!-- Interactive 3D Software Architecture Pipeline -->
+    <section class="content-section home-architecture-section" id="architecture">
+      <div class="section-heading">
         <div>
-          <p class="eyebrow">TRANSPARENT PACKAGES · NO HIDDEN COSTS</p>
-          <h2>Predictable Pricing Built on Milestone Deliverables.</h2>
+          <p class="eyebrow">INTERACTIVE 3D SYSTEM ARCHITECTURE</p>
+          <h2>Explore How Our End-to-End Stack Communicates.</h2>
         </div>
-        <p>Choose between fixed-scope delivery packages or flexible monthly engineering blocks. <a routerLink="/pricing" style="color: #38bdf8; font-weight: 600; text-decoration: underline;">See all web, mobile &amp; SaaS packages →</a></p>
+        <div class="section-heading-actions">
+          <p>Rotate the 3D architecture or click any layer to inspect security, data integrity, and DevOps capabilities.</p>
+          <a routerLink="/banking-domain-experience" class="section-more-link">HLD &amp; LLD blueprints →</a>
+        </div>
       </div>
-
-      <div class="pricing-grid">
-        @for (tier of tiers; track tier.id) {
-          <article class="price-card" [class.featured-price]="tier.featured">
-            @if (tier.badge) {
-              <div class="featured-badge">{{ tier.badge }}</div>
-            }
-            <p class="price-label">{{ tier.name }}</p>
-            <p class="price-value">{{ tier.priceINR }}</p>
-            <p class="price-unit">{{ tier.duration }} · 40/40/20 milestone billing</p>
-            <p class="tier-tagline">{{ tier.tagline }}</p>
-
-            <button
-              type="button"
-              class="mobile-expand-toggle"
-              [attr.aria-expanded]="isTierExpanded(tier.id)"
-              [attr.aria-controls]="'tier-details-' + tier.id"
-              (click)="toggleTierDetails(tier.id)">
-              {{ isTierExpanded(tier.id) ? 'Hide deliverables' : 'View key deliverables' }}
-              <span aria-hidden="true">{{ isTierExpanded(tier.id) ? '−' : '+' }}</span>
-            </button>
-            <div class="mobile-tier-details" [class.mobile-expanded]="isTierExpanded(tier.id)" [id]="'tier-details-' + tier.id">
-              <div class="tier-deliverables">
-                <strong>Key Deliverables:</strong>
-                <ul>
-                  @for (d of tier.deliverables; track d) {
-                    <li>✓ {{ d }}</li>
-                  }
-                </ul>
-              </div>
-            </div>
-
-            <a class="button tier-cta-btn" routerLink="/contact" [queryParams]="{ package: tier.id }">
-              {{ tier.ctaText }} <span aria-hidden="true">↗</span>
-            </a>
-          </article>
-        }
-      </div>
-      <p class="pricing-footnote">
-        * Estimates in INR. All fixed projects include source code handover, deployment scripts, and a 30-day post-launch warranty.
-      </p>
+      <site-architecture-3d></site-architecture-3d>
     </section>
 
-    <section class="mobile-home-links" aria-labelledby="mobile-home-heading">
-      <h2 id="mobile-home-heading">What would you like to do?</h2>
-      <a routerLink="/services">Browse services <span aria-hidden="true">→</span></a>
-      <a routerLink="/pricing">View pricing <span aria-hidden="true">→</span></a>
-      <a routerLink="/pricing" fragment="estimator">Estimate project cost <span aria-hidden="true">→</span></a>
-      <a routerLink="/contact">Contact the team <span aria-hidden="true">→</span></a>
+    <!-- Interactive 3D Technology Stack Showcase -->
+    <section class="content-section home-tech-section" id="tech-stack">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PRODUCTION TECHNOLOGY STACK</p>
+          <h2>Battle-Tested Technologies You Own 100%.</h2>
+        </div>
+        <div class="section-heading-actions">
+          <p>Hover or click any 3D technology emblem to explore how we apply it in enterprise delivery.</p>
+        </div>
+      </div>
+      <site-tech-stack-3d></site-tech-stack-3d>
     </section>
 
-    <!-- Engineering Craftsmanship & Architectural Rigor Section -->
-    <section class="content-section engineering-craftsmanship-section">
-      <div class="section-heading text-center-heading">
-        <p class="eyebrow">SENIOR IT EXPERTISE · BUILT ON ARCHITECTURAL RIGOR</p>
-        <h2>Why Our Engineering Background Sets Us Apart</h2>
-        <p>Our developers bring a multidisciplinary mix of enterprise IT experience. We build with banking-grade precision, containerized Docker portability, and architectural blueprints—explained in plain, simple business terms.</p>
-      </div>
-
-      <div class="craftsmanship-grid">
-        <!-- Pillar 1: Fintech & Core Banking Experience with Sprint Progress Widget -->
-        <article class="craftsmanship-card">
-          <div class="card-badge-row">
-            <span class="craft-icon">🏦</span>
-            <span class="craft-badge badge-blue">FINTECH &amp; CORE BANKING</span>
-          </div>
-          <h3>Bank-Grade Precision &amp; Ledger Integrity</h3>
-          <p class="craft-desc">
-            In core banking, a single unhandled concurrency bug or calculation rounding error is unacceptable. Our senior developers have engineered transaction reconciliation engines, payment clearing integrations (UPI, IMPS, NEFT), and immutable ledger audit trails processing over 1,000,000 daily records.
-          </p>
-
-          <!-- Interactive-looking Sprint Progress Mini Widget -->
-          <div class="bento-sprint-widget">
-            <div class="sprint-widget-top">
-              <span class="sprint-tag"><span class="pulse-dot"></span> Sprint 03 • Current (Week 5–6)</span>
-              <span class="sprint-pct">87% Complete</span>
-            </div>
-            <div class="sprint-progress-bar">
-              <div class="sprint-progress-fill" style="width: 87%;"></div>
-            </div>
-            <div class="sprint-tasks-list">
-              <div class="sprint-task done">
-                <span class="task-chk">✓</span>
-                <span class="task-text">HLD / LLD Architecture Blueprint &amp; DB Schema Approved</span>
-              </div>
-              <div class="sprint-task done">
-                <span class="task-chk">✓</span>
-                <span class="task-text">Spring Boot 4 Transaction &amp; Reconciliation Engine Built</span>
-              </div>
-              <div class="sprint-task in-progress">
-                <span class="task-arrow">→</span>
-                <span class="task-text">Staging UAT Deployment &amp; Milestone 2 Verification</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="craft-points">
-            <div class="point-item">✓ <strong>ACID Transaction Boundaries:</strong> No duplicate charges or corrupted cart totals.</div>
-            <div class="point-item">✓ <strong>Cryptographic Audit Trails:</strong> Every financial action is permanently traceable.</div>
-            <div class="point-item">✓ <strong>Enterprise Security:</strong> Stateless JWT, OAuth2, and strict role-based access (RBAC).</div>
-          </div>
-          <div class="plain-lang-box">
-            <span class="plain-label">💡 In Plain Language:</span>
-            <p>If our architecture can securely balance millions of banking transactions, your business data, inventory, and payments are in the safest hands possible.</p>
-          </div>
-        </article>
-
-        <!-- Pillar 2: High-Quality HLD & LLD Architecture Design with Timeline Pill Stack -->
-        <article class="craftsmanship-card">
-          <div class="card-badge-row">
-            <span class="craft-icon">📐</span>
-            <span class="craft-badge badge-purple">ARCHITECTURE BEFORE CODE</span>
-          </div>
-          <h3>High-Quality HLD &amp; LLD Blueprints</h3>
-          <p class="craft-desc">
-            Amateur freelancers jump blindly into coding and rewrite everything when the app crashes under load. We design before we build—just like certified architects preparing complete engineering blueprints before construction begins.
-          </p>
-
-          <!-- Horizontal Week-by-Week Timeline Pill Stack Widget -->
-          <div class="bento-timeline-widget">
-            <span class="timeline-widget-label">DELIVERY ROADMAP · SPRINT ITERATIONS</span>
-            <div class="timeline-pills-row">
-              <div class="timeline-pill completed">
-                <span class="wk-label">Wk 1</span>
-                <span class="wk-title">Discovery</span>
-                <span class="wk-status">✓ Blueprint</span>
-              </div>
-              <div class="timeline-pill active">
-                <span class="wk-label">Wk 2</span>
-                <span class="wk-title">DB &amp; APIs</span>
-                <span class="wk-status">⚡ In Sprint</span>
-              </div>
-              <div class="timeline-pill upcoming">
-                <span class="wk-label">Wk 3–5</span>
-                <span class="wk-title">UI Portals</span>
-                <span class="wk-status">Milestone 2</span>
-              </div>
-              <div class="timeline-pill upcoming">
-                <span class="wk-label">Wk 6</span>
-                <span class="wk-title">Launch</span>
-                <span class="wk-status">IP Transfer</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="design-split">
-            <div class="design-col">
-              <h4>HLD (High-Level Design)</h4>
-              <p>The big-picture system map: how client apps, microservices, databases, payment gateways, and cloud firewalls communicate securely.</p>
-            </div>
-            <div class="design-col">
-              <h4>LLD (Low-Level Design)</h4>
-              <p>The exact recipe: relational database schemas, API request/response formats, validation constraints, and error recovery handlers.</p>
-            </div>
-          </div>
-          <div class="plain-lang-box">
-            <span class="plain-label">💡 In Plain Language:</span>
-            <p>You review and approve the exact architectural blueprint before coding starts. Zero surprises, zero budget waste, and complete documentation you own forever.</p>
-          </div>
-        </article>
-
-        <!-- Pillar 3: Docker & Cloud Containerization -->
-        <article class="craftsmanship-card">
-          <div class="card-badge-row">
-            <span class="craft-icon">🐳</span>
-            <span class="craft-badge badge-green">PORTABILITY &amp; DEVOPS</span>
-          </div>
-          <h3>Docker Containerization from Day One</h3>
-          <p class="craft-desc">
-            We eliminate the classic excuse of "it worked on my laptop but broke on your server." Every web app, API, and database migration is packaged inside lightweight, production-hardened Docker containers with automated CI/CD deployment pipelines.
-          </p>
-          <div class="craft-points">
-            <div class="point-item">✓ <strong>Zero Cloud Lock-In:</strong> Deploy on AWS, Google Cloud, DigitalOcean, or private VPS.</div>
-            <div class="point-item">✓ <strong>1-Command Deployments:</strong> Push software updates seamlessly with zero downtime.</div>
-            <div class="point-item">✓ <strong>Instant Disaster Recovery:</strong> Automated daily backups and container snapshots restore in minutes.</div>
-          </div>
-          <div class="plain-lang-box">
-            <span class="plain-label">💡 In Plain Language:</span>
-            <p>Your software is completely portable, reliable, and ready to scale anywhere without expensive third-party cloud consulting bills.</p>
-          </div>
-        </article>
-      </div>
-
-      <!-- Bottom Simple Language Assurance Banner with Mini Chat / Support Preview -->
-      <div class="plain-language-banner">
-        <div class="banner-left">
-          <span class="banner-icon-badge">🤝</span>
-          <div>
-            <h3>We Speak Plain Business Language, Not Confusing Tech Jargon</h3>
-            <p>You don't need a computer science degree to build software with us. We translate complex engineering decisions into clear business impacts: cost, security, speed, and return on investment.</p>
-          </div>
-
-          <!-- Mini Chat / Support Preview Widget -->
-          <div class="bento-chat-widget">
-            <div class="chat-widget-header">
-              <span class="chat-user-avatar">👨‍💼</span>
-              <div class="chat-header-info">
-                <strong>Direct Architect WhatsApp Channel</strong>
-                <small>WhatsApp Business · Active Now</small>
-              </div>
-              <span class="chat-online-badge">Online 🟢</span>
-            </div>
-            <div class="chat-dialog-area">
-              <div class="chat-bubble user-bubble">
-                <p>Can we support offline table billing when restaurant internet drops?</p>
-                <span class="bubble-time">10:42 AM</span>
-              </div>
-              <div class="chat-bubble lead-bubble">
-                <p>Yes. We built an IndexedDB offline queue that synchronizes automatically on reconnection, with local ESC/POS thermal printing. Staging link is ready for review.</p>
-                <span class="bubble-time">10:44 AM · Delivered <span class="read-ticks">✓✓</span></span>
-              </div>
-            </div>
-          </div>
+    <!-- Compact Tabbed Engineering Rigor & Why Northline Section -->
+    <section class="content-section engineering-craftsmanship-section" id="engineering-rigor">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SENIOR IT EXPERTISE · WHY NORTHLINE</p>
+          <h2>Built on Architectural Rigor, Explained in Plain Language</h2>
         </div>
-        <div class="banner-right">
-          <a routerLink="/contact" class="button banner-cta">Discuss Your Project Blueprint ↗</a>
+        <div class="section-heading-actions">
+          <p>Banking-grade precision, HLD/LLD blueprints before code, Docker portability, and 100% IP ownership.</p>
+          <a routerLink="/banking-domain-experience" class="section-more-link">Explore domain experience →</a>
         </div>
       </div>
-    </section>
 
-    <!-- Why Choose Us / Value Proposition Pillars -->
-    <section class="content-section why-choose-home-section">
-      <div class="section-heading text-center-heading">
-        <p class="eyebrow">WHY WORK WITH US · THE NORTHLINE ADVANTAGE</p>
-        <h2>Why Founders &amp; Enterprise Leaders Choose Northline</h2>
-        <p>We combine senior engineering craftsmanship with zero agency bureaucracy and complete code ownership.</p>
-      </div>
-
-      <div class="why-choose-pillars-grid">
-        <div class="why-pillar-card">
-          <div class="pillar-icon">🏦</div>
-          <h3>Fintech &amp; Banking Disciplined</h3>
-          <p>Our senior engineers have built mission-critical banking ledgers and transaction clearing engines. Zero calculation errors, zero data corruption.</p>
+      <div class="craft-tabs-shell">
+        <div class="craft-tabs-bar" role="tablist" aria-label="Engineering pillars">
+          <button
+            type="button"
+            role="tab"
+            class="craft-tab-btn"
+            [class.active]="activeCraftTab === 'fintech'"
+            [attr.aria-selected]="activeCraftTab === 'fintech'"
+            (click)="activeCraftTab = 'fintech'">
+            🏦 Banking &amp; Fintech Precision
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="craft-tab-btn"
+            [class.active]="activeCraftTab === 'architecture'"
+            [attr.aria-selected]="activeCraftTab === 'architecture'"
+            (click)="activeCraftTab = 'architecture'">
+            📐 HLD &amp; LLD Blueprints First
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="craft-tab-btn"
+            [class.active]="activeCraftTab === 'devops'"
+            [attr.aria-selected]="activeCraftTab === 'devops'"
+            (click)="activeCraftTab = 'devops'">
+            🐳 Docker &amp; Direct WhatsApp Access
+          </button>
         </div>
 
-        <div class="why-pillar-card">
-          <div class="pillar-icon">📐</div>
-          <h3>HLD &amp; LLD Blueprints First</h3>
-          <p>We draft comprehensive system architecture (HLD) and database/API schemas (LLD) before coding begins. You review and approve the blueprint upfront.</p>
-        </div>
+        <div class="craft-tab-panel">
+          @if (activeCraftTab === 'fintech') {
+            <div class="craft-panel-grid">
+              <div class="craft-panel-copy">
+                <span class="craft-badge badge-blue">FINTECH &amp; CORE BANKING</span>
+                <h3>Bank-Grade Precision &amp; Ledger Integrity</h3>
+                <p class="craft-desc">
+                  Our senior developers have engineered transaction reconciliation engines, payment clearing integrations (UPI, IMPS, NEFT), and immutable ledger audit trails processing over 1,000,000 daily records.
+                </p>
+                <div class="craft-points">
+                  <div class="point-item">✓ <strong>ACID Transaction Boundaries:</strong> No duplicate charges or corrupted totals.</div>
+                  <div class="point-item">✓ <strong>Cryptographic Audit Trails:</strong> Every financial action is permanently traceable.</div>
+                  <div class="point-item">✓ <strong>Enterprise Security:</strong> Stateless JWT, OAuth2, and strict RBAC.</div>
+                </div>
+                <div class="plain-lang-box">
+                  <span class="plain-label">💡 In Plain Language:</span>
+                  <p>If our architecture safely balances millions of banking transactions, your business data, inventory, and payments are in the safest hands possible.</p>
+                </div>
+              </div>
 
-        <div class="why-pillar-card">
-          <div class="pillar-icon">🐳</div>
-          <h3>Docker Containerized from Day 1</h3>
-          <p>Every service and database migration runs in lightweight Docker containers. Deploy seamlessly to AWS, GCP, or private servers with one command.</p>
-        </div>
+              <div class="bento-sprint-widget">
+                <div class="sprint-widget-top">
+                  <span class="sprint-tag"><span class="pulse-dot"></span> Sprint 03 • Current (Week 5–6)</span>
+                  <span class="sprint-pct">87% Complete</span>
+                </div>
+                <div class="sprint-progress-bar">
+                  <div class="sprint-progress-fill" style="width: 87%;"></div>
+                </div>
+                <div class="sprint-tasks-list">
+                  <div class="sprint-task done">
+                    <span class="task-chk">✓</span>
+                    <span class="task-text">HLD / LLD Architecture Blueprint &amp; DB Schema Approved</span>
+                  </div>
+                  <div class="sprint-task done">
+                    <span class="task-chk">✓</span>
+                    <span class="task-text">Spring Boot 4 Transaction &amp; Reconciliation Engine Built</span>
+                  </div>
+                  <div class="sprint-task in-progress">
+                    <span class="task-arrow">→</span>
+                    <span class="task-text">Staging UAT Deployment &amp; Milestone 2 Verification</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
 
-        <div class="why-pillar-card">
-          <div class="pillar-icon">🛡️</div>
-          <h3>100% Code &amp; IP Ownership</h3>
-          <p>Every line of code, Dockerfile, and database migration belongs to you upon delivery. No recurring vendor lock-in or proprietary traps.</p>
-        </div>
+          @if (activeCraftTab === 'architecture') {
+            <div class="craft-panel-grid">
+              <div class="craft-panel-copy">
+                <span class="craft-badge badge-purple">ARCHITECTURE BEFORE CODE</span>
+                <h3>High-Quality HLD &amp; LLD Blueprints</h3>
+                <p class="craft-desc">
+                  We design before we build—preparing complete system architecture (HLD) and database/API schemas (LLD) that you review and approve before coding starts.
+                </p>
+                <div class="design-split">
+                  <div class="design-col">
+                    <h4>HLD (High-Level Design)</h4>
+                    <p>System map: how apps, microservices, databases, gateways, and firewalls communicate securely.</p>
+                  </div>
+                  <div class="design-col">
+                    <h4>LLD (Low-Level Design)</h4>
+                    <p>Exact recipe: relational schemas, API contracts, validation constraints, and error recovery.</p>
+                  </div>
+                </div>
+                <div class="plain-lang-box">
+                  <span class="plain-label">💡 In Plain Language:</span>
+                  <p>Zero surprises, zero budget waste, and complete architectural documentation with 100% IP ownership.</p>
+                </div>
+              </div>
 
-        <div class="why-pillar-card">
-          <div class="pillar-icon">💼</div>
-          <h3>40/40/20 Milestone Billing</h3>
-          <p>You only release payments after reviewing and approving working software increments deployed to your private staging environment.</p>
-        </div>
+              <div class="bento-timeline-widget">
+                <span class="timeline-widget-label">DELIVERY ROADMAP · SPRINT ITERATIONS</span>
+                <div class="timeline-pills-row">
+                  <div class="timeline-pill completed">
+                    <span class="wk-label">Wk 1</span>
+                    <span class="wk-title">Discovery</span>
+                    <span class="wk-status">✓ Blueprint</span>
+                  </div>
+                  <div class="timeline-pill active">
+                    <span class="wk-label">Wk 2</span>
+                    <span class="wk-title">DB &amp; APIs</span>
+                    <span class="wk-status">⚡ In Sprint</span>
+                  </div>
+                  <div class="timeline-pill upcoming">
+                    <span class="wk-label">Wk 3–5</span>
+                    <span class="wk-title">UI Portals</span>
+                    <span class="wk-status">Milestone 2</span>
+                  </div>
+                  <div class="timeline-pill upcoming">
+                    <span class="wk-label">Wk 6</span>
+                    <span class="wk-title">Launch</span>
+                    <span class="wk-status">IP Transfer</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
 
-        <div class="why-pillar-card">
-          <div class="pillar-icon">💬</div>
-          <h3>Plain Language &amp; Direct WhatsApp</h3>
-          <p>No confusing technical jargon. We explain trade-offs in simple business terms: cost, speed, and reliability—with direct WhatsApp chat with your lead architect.</p>
+          @if (activeCraftTab === 'devops') {
+            <div class="craft-panel-grid">
+              <div class="craft-panel-copy">
+                <span class="craft-badge badge-green">PORTABILITY &amp; PLAIN-LANGUAGE ACCESS</span>
+                <h3>Docker Containerized &amp; Direct Architect Support</h3>
+                <p class="craft-desc">
+                  Every web app, API, and database migration ships inside production-hardened Docker containers—with direct WhatsApp access to your lead architect in plain business terms.
+                </p>
+                <div class="craft-points">
+                  <div class="point-item">✓ <strong>Zero Cloud Lock-In:</strong> Deploy on AWS, GCP, DigitalOcean, or private VPS.</div>
+                  <div class="point-item">✓ <strong>100% Code &amp; IP Ownership:</strong> Full Git repository &amp; deployment scripts transferred on launch.</div>
+                  <div class="point-item">✓ <strong>40/40/20 Milestone Billing:</strong> Release payments only as verified staging increments are approved.</div>
+                </div>
+                <div class="plain-lang-box">
+                  <span class="plain-label">💡 In Plain Language:</span>
+                  <p>We translate technical choices into clear cost, speed, and reliability trade-offs—no confusing jargon.</p>
+                </div>
+              </div>
+
+              <div class="bento-chat-widget">
+                <div class="chat-widget-header">
+                  <span class="chat-user-avatar">👨‍💼</span>
+                  <div class="chat-header-info">
+                    <strong>Direct Architect WhatsApp Channel</strong>
+                    <small>WhatsApp Business · Active Now</small>
+                  </div>
+                  <span class="chat-online-badge">Online 🟢</span>
+                </div>
+                <div class="chat-dialog-area">
+                  <div class="chat-bubble user-bubble">
+                    <p>Can we support offline table billing when restaurant internet drops?</p>
+                    <span class="bubble-time">10:42 AM</span>
+                  </div>
+                  <div class="chat-bubble lead-bubble">
+                    <p>Yes. We built an IndexedDB offline queue that syncs automatically on reconnection, with ESC/POS thermal printing. Staging link is ready.</p>
+                    <span class="bubble-time">10:44 AM · Delivered <span class="read-ticks">✓✓</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
         </div>
       </div>
     </section>
@@ -448,11 +370,19 @@ import { SiteSettingsService } from './site-settings.service';
           <p class="eyebrow">PROVEN PRODUCTION WORKS</p>
           <h2>Real-World Systems Engineered for High Performance.</h2>
         </div>
-        <p>A selection of our deployed systems. <a routerLink="/portfolio" style="color: #38bdf8; font-weight: 600; text-decoration: underline;">View all 6 case studies &amp; outcomes →</a></p>
+        <div class="section-heading-actions">
+          <p>Selected production deployments across POS, fintech, and logistics.</p>
+          <div class="section-inline-links">
+            <button type="button" class="inline-filter-btn" (click)="showAllCaseStudies = !showAllCaseStudies">
+              {{ showAllCaseStudies ? 'Show top 3 systems' : 'Preview all ' + caseStudies.length + ' here' }}
+            </button>
+            <a routerLink="/portfolio" class="section-more-link">View all {{ caseStudies.length }} case studies →</a>
+          </div>
+        </div>
       </div>
 
       <div class="case-study-grid">
-        @for (study of caseStudies; track study.slug) {
+        @for (study of visibleCaseStudies; track study.slug) {
           <article class="case-study-card" [class.mobile-expanded]="isCaseStudyExpanded(study.slug)" [class.mobile-featured-case-study]="study.slug === 'restaurant-pos-saas'">
             <div class="case-study-meta">
               <span class="industry-tag">{{ study.industry }}</span>
@@ -474,7 +404,7 @@ import { SiteSettingsService } from './site-settings.service';
               <div class="case-study-outcomes">
                 <strong>Measurable Outcomes:</strong>
                 <ul>
-                  @for (outcome of study.keyOutcomes; track outcome) {
+                  @for (outcome of study.keyOutcomes.slice(0, 2); track outcome) {
                     <li>✓ {{ outcome }}</li>
                   }
                 </ul>
@@ -491,7 +421,7 @@ import { SiteSettingsService } from './site-settings.service';
               <a [routerLink]="['/contact']" [queryParams]="{ service: study.slug }" class="button cs-quick-btn">
                 Build a Similar System ↗
               </a>
-              <a routerLink="/portfolio" class="cs-view-more">View Case Study →</a>
+              <a routerLink="/portfolio" class="cs-view-more">Case Study →</a>
             </div>
           </article>
         }
@@ -505,29 +435,29 @@ import { SiteSettingsService } from './site-settings.service';
           <p class="eyebrow">OUR 4-STEP DELIVERY PROCESS</p>
           <h2>How We Work: Transparent, Milestone-Driven Delivery.</h2>
         </div>
-        <p>Zero risk of runaway budgets. You review and approve software increments every week.</p>
+        <p>Zero risk of runaway budgets. Review and approve working software increments every week.</p>
       </div>
 
       <div class="approach-steps">
         <article>
           <span class="step-num">01</span>
           <h3>1. Discovery &amp; Blueprint</h3>
-          <p>We map your user journeys, write the API schema, design the database ERD, and agree a fixed milestone quote.</p>
+          <p>Map user journeys, API schema, database ERD, and agree a fixed milestone quote.</p>
         </article>
         <article>
           <span class="step-num">02</span>
           <h3>2. Milestone Sprints</h3>
-          <p>We build in reviewable 2-week iterations. You test working screens and API responses on staging environments.</p>
+          <p>Build in reviewable 2-week iterations on private staging environments.</p>
         </article>
         <article>
           <span class="step-num">03</span>
           <h3>3. Production Launch</h3>
-          <p>Automated database migrations, SSL setup, and Dockerized deployment on your AWS or VPS cloud infrastructure.</p>
+          <p>Automated database migrations, SSL setup, and Docker deployment on your cloud.</p>
         </article>
         <article>
           <span class="step-num">04</span>
           <h3>4. Handover &amp; Warranty</h3>
-          <p>Full Git repository and IP transfer, complete documentation, and a 30-day post-launch support SLA.</p>
+          <p>Full Git repository and IP transfer, documentation, and 30-day support SLA.</p>
         </article>
       </div>
     </section>
@@ -549,20 +479,26 @@ import { SiteSettingsService } from './site-settings.service';
     .home-hero-section {
       position: relative;
       background: radial-gradient(circle at 35% 20%, #1e3a8a 0%, #0d1b33 55%, #070d17 100%);
-      padding-top: 2rem;
+      padding-top: 1.25rem;
       overflow: hidden;
     }
 
     .home-hero {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
       align-items: center;
-      gap: 3.5rem;
-      max-width: 1200px;
+      gap: 2rem;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 3rem max(5vw, 20px) 4.5rem;
+      padding: 1.75rem max(5vw, 20px) 2.25rem;
       position: relative;
       z-index: 3;
+    }
+
+    .hero-copy,
+    site-hero-workspace-3d {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .hero-main-title {
@@ -831,7 +767,7 @@ import { SiteSettingsService } from './site-settings.service';
       position: relative;
       margin-top: -1px;
       width: 100%;
-      height: 60px;
+      height: 40px;
       overflow: hidden;
       pointer-events: none;
     }
@@ -841,15 +777,54 @@ import { SiteSettingsService } from './site-settings.service';
       width: 100%;
       height: 100%;
     }
+    .section-heading-actions {
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .section-heading-actions p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .section-inline-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .inline-filter-btn {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      border-radius: 9999px;
+      padding: 0.3rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .inline-filter-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+    }
+    .section-more-link {
+      color: #38bdf8;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: underline;
+    }
     .modern-service-card {
       display: flex;
       flex-direction: column;
+      padding: 1.35rem;
     }
     .card-header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.55rem;
     }
     .card-category-tag {
       font-size: 0.78rem;
@@ -867,19 +842,23 @@ import { SiteSettingsService } from './site-settings.service';
     .card-tagline {
       color: #cbd5e1;
       font-weight: 500;
-      font-size: 0.95rem;
-      margin: 0.25rem 0 0.75rem 0;
+      font-size: 0.9rem;
+      margin: 0.2rem 0 0.55rem 0;
     }
     .card-problem {
       color: #94a3b8;
-      font-size: 0.88rem;
-      line-height: 1.5;
-      margin-bottom: 1.25rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin-bottom: 0.85rem;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
     }
     .card-feature-list {
       list-style: none;
       padding: 0;
-      margin: 0 0 1.5rem 0;
+      margin: 0 0 1rem 0;
       flex-grow: 1;
     }
     .card-feature-list li {
@@ -911,6 +890,31 @@ import { SiteSettingsService } from './site-settings.service';
       color: #60a5fa;
       text-decoration: none;
       font-weight: 600;
+    }
+    .inspect-3d-btn {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      border-radius: 9999px;
+      padding: 0.28rem 0.72rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .inspect-3d-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+    .active-3d-card {
+      border-color: rgba(56, 189, 248, 0.65) !important;
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.16);
+    }
+    .home-architecture-section {
+      background: #0b1120;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .home-tech-section {
+      background: #0f172a;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
     .service-link:hover {
       text-decoration: underline;
@@ -963,7 +967,7 @@ import { SiteSettingsService } from './site-settings.service';
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
-      padding: 1.75rem;
+      padding: 1.35rem;
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -972,7 +976,7 @@ import { SiteSettingsService } from './site-settings.service';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
     }
     .industry-tag {
       font-size: 0.78rem;
@@ -989,15 +993,19 @@ import { SiteSettingsService } from './site-settings.service';
       border-radius: 6px;
     }
     .case-study-card h3 {
-      font-size: 1.25rem;
-      margin: 0 0 0.75rem 0;
+      font-size: 1.15rem;
+      margin: 0 0 0.55rem 0;
       color: #fff;
     }
     .case-study-summary {
       color: #94a3b8;
-      font-size: 0.9rem;
-      line-height: 1.6;
-      margin-bottom: 1.25rem;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      margin-bottom: 0.9rem;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
     }
     .case-study-outcomes strong {
       display: block;
@@ -1047,44 +1055,66 @@ import { SiteSettingsService } from './site-settings.service';
       text-decoration: underline;
     }
 
-    /* Engineering Craftsmanship & Architectural Rigor */
+    /* Compact Tabbed Engineering Rigor & Why Northline */
     .engineering-craftsmanship-section {
       background: #070d17;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 5rem max(5vw, 20px);
+      padding: 2.75rem max(6vw, 24px);
     }
-    .craftsmanship-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
+    .craft-tabs-shell {
       max-width: 1200px;
-      margin: 0 auto 3rem auto;
+      margin: 0 auto;
     }
-    .craftsmanship-card {
+    .craft-tabs-bar {
+      display: flex;
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+      flex-wrap: wrap;
+    }
+    .craft-tab-btn {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border-radius: 9999px;
+      padding: 0.6rem 1.15rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .craft-tab-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+    .craft-tab-btn.active {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+    .craft-tab-panel {
       background: rgba(30, 41, 59, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 16px;
-      padding: 2rem 1.75rem;
-      display: flex;
-      flex-direction: column;
+      padding: 1.5rem 1.75rem;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .craftsmanship-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-    .card-badge-row {
-      display: flex;
+    .craft-panel-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.75rem;
       align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
     }
-    .craft-icon {
-      font-size: 1.8rem;
+    .craft-panel-copy h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0.65rem 0 0.5rem 0;
+      line-height: 1.3;
     }
     .craft-badge {
+      display: inline-block;
       font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -1106,25 +1136,18 @@ import { SiteSettingsService } from './site-settings.service';
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.4);
     }
-    .craftsmanship-card h3 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin: 0 0 0.85rem 0;
-      line-height: 1.3;
-    }
     .craft-desc {
       font-size: 0.9rem;
       color: #94a3b8;
-      line-height: 1.6;
-      margin-bottom: 1.25rem;
+      line-height: 1.55;
+      margin: 0 0 0.85rem 0;
     }
     .craft-points {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-      font-size: 0.84rem;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
       color: #cbd5e1;
     }
     .point-item strong {
@@ -1404,111 +1427,20 @@ import { SiteSettingsService } from './site-settings.service';
       margin: 0;
       font-style: italic;
     }
-    .plain-language-banner {
+    /* Structured 4-Step Milestone Process (Compact 4-Column Row) */
+    .home-approach {
+      display: block;
       max-width: 1200px;
       margin: 0 auto;
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 16px;
-      padding: 1.75rem 2.25rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 2rem;
-      flex-wrap: wrap;
+      padding: 2.75rem max(6vw, 24px);
     }
-    .banner-left {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      flex: 1;
-      min-width: 280px;
-    }
-    .banner-icon-badge {
-      font-size: 2.2rem;
-      flex-shrink: 0;
-    }
-    .banner-left h3 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin: 0 0 0.35rem 0;
-    }
-    .banner-left p {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      line-height: 1.5;
-      margin: 0;
-    }
-    .banner-cta {
-      background: #2563eb;
-      color: #ffffff !important;
-      font-weight: 700;
-      padding: 0.85rem 1.8rem;
-      border-radius: 9999px;
-      white-space: nowrap;
-      text-decoration: none;
-    }
-    .banner-cta:hover {
-      background: #1d4ed8;
-      transform: translateY(-2px);
-    }
-
-    /* Why Choose Us Pillars */
-    .why-choose-home-section {
-      background: #0b1120;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 4.5rem 1.5rem;
-    }
-    .text-center-heading {
-      text-align: center;
-      max-width: 800px;
-      margin: 0 auto 3rem auto;
-    }
-    .text-center-heading h2 {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: #f8fafc;
-      margin-bottom: 0.5rem;
-    }
-    .text-center-heading p {
-      color: #94a3b8;
-      font-size: 1.05rem;
-    }
-    .why-choose-pillars-grid {
+    .home-approach .approach-steps {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem;
-      max-width: 1200px;
-      margin: 0 auto;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
     }
-    .why-pillar-card {
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 1.75rem;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .why-pillar-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(56, 189, 248, 0.4);
-    }
-    .pillar-icon {
-      font-size: 2rem;
-      margin-bottom: 0.75rem;
-    }
-    .why-pillar-card h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #f8fafc;
-      margin: 0 0 0.5rem 0;
-    }
-    .why-pillar-card p {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      line-height: 1.6;
-      margin: 0;
+    .home-approach .approach-steps article {
+      padding: 1.15rem;
     }
     .stack-badge {
       font-size: 0.75rem;
@@ -1518,44 +1450,39 @@ import { SiteSettingsService } from './site-settings.service';
       border-radius: 4px;
     }
     .step-num {
-      font-size: 1.75rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: #38bdf8;
       display: block;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.35rem;
     }
     .final-cta-actions {
       display: flex;
       justify-content: center;
       gap: 1.25rem;
       flex-wrap: wrap;
-      margin-top: 1.75rem;
+      margin-top: 1.4rem;
     }
     .final-cta-note {
       color: #94a3b8;
       font-size: 0.85rem;
-      margin-top: 1.25rem;
+      margin-top: 1rem;
     }
     .mobile-expand-toggle,
     .mobile-home-links {
       display: none;
     }
     @media (max-width: 960px) {
-      .craftsmanship-grid {
+      .craft-panel-grid {
         grid-template-columns: 1fr;
       }
-      .plain-language-banner {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .banner-cta {
-        width: 100%;
-        text-align: center;
+      .home-approach .approach-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
     @media (max-width: 900px) {
       .home-hero {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 2.5rem;
       }
     }
@@ -1569,49 +1496,51 @@ import { SiteSettingsService } from './site-settings.service';
       }
 
       .home-hero {
-        padding: 2.25rem 1.15rem 2rem;
-        gap: 1.25rem;
+        padding: 1.25rem 1rem 1rem;
+        gap: 0.75rem;
       }
 
       .hero-top-badge {
         max-width: 100%;
         font-size: 0.62rem;
-        letter-spacing: 0.06em;
-        line-height: 1.4;
-        padding: 0.35rem 0.65rem;
-        margin-bottom: 1rem;
+        letter-spacing: 0.04em;
+        line-height: 1.35;
+        padding: 0.3rem 0.65rem;
+        margin-bottom: 0.6rem;
+        white-space: normal;
+        flex-wrap: wrap;
       }
 
       .hero-main-title {
-        font-size: clamp(2rem, 9vw, 2.65rem);
+        font-size: clamp(1.65rem, 7.5vw, 2.15rem);
         line-height: 1.08;
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.55rem;
       }
 
       .hero-copy .intro {
-        font-size: 0.98rem;
-        line-height: 1.5;
-        margin-bottom: 0.75rem;
+        font-size: 0.88rem;
+        line-height: 1.42;
+        margin-bottom: 0.5rem;
       }
 
       .hero-actions {
-        gap: 0.7rem;
-        margin: 1.1rem 0;
+        gap: 0.5rem;
+        margin: 0.7rem 0;
       }
 
       .hero-pill-primary,
       .hero-pill-whatsapp {
         width: 100%;
         justify-content: center;
-        padding: 0.78rem 1rem;
-        font-size: 0.9rem;
+        padding: 0.68rem 0.95rem;
+        font-size: 0.86rem;
       }
 
       .hero-trust-strip {
-        gap: 0.45rem;
-        margin-top: 1.1rem;
-        padding: 0.85rem 1rem;
-        border-radius: 12px;
+        gap: 0.35rem;
+        margin-top: 0.75rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 10px;
       }
 
       .trust-strip-item {
@@ -1638,11 +1567,6 @@ import { SiteSettingsService } from './site-settings.service';
       }
 
       .hero-panel {
-        display: none;
-      }
-
-      site-project-estimator,
-      .pricing-section {
         display: none;
       }
 
@@ -1721,46 +1645,33 @@ import { SiteSettingsService } from './site-settings.service';
       }
 
       .mobile-home-links {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.45rem;
-        padding: 1.15rem;
+        display: flex;
+        overflow-x: auto;
+        gap: 0.5rem;
+        padding: 0.65rem 1rem;
         background: #0f172a;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      }
-
-      .mobile-home-links h2 {
-        grid-column: 1 / -1;
-        margin: 0 0 0.2rem;
-        font-size: 1.05rem;
+        scrollbar-width: none;
       }
 
       .mobile-home-links a {
-        display: flex;
-        min-height: 3.5rem;
+        flex-shrink: 0;
+        display: inline-flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.4rem;
-        padding: 0.65rem 0.75rem;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.035);
+        padding: 0.42rem 0.85rem;
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        border-radius: 9999px;
+        background: rgba(56, 189, 248, 0.08);
         color: #bae6fd;
-        font-size: 0.8rem;
-        font-weight: 650;
+        font-size: 0.78rem;
+        font-weight: 700;
         text-decoration: none;
-      }
-
-      .mobile-home-links a span {
-        color: #38bdf8;
       }
 
       /* Keep full card content available without stacking every card vertically. */
       .service-grid,
       .pricing-grid,
-      .craftsmanship-grid,
-      .why-choose-pillars-grid,
       .case-study-grid {
         display: flex;
         overflow-x: auto;
@@ -1773,23 +1684,36 @@ import { SiteSettingsService } from './site-settings.service';
         scrollbar-color: rgba(56, 189, 248, 0.55) rgba(255, 255, 255, 0.08);
       }
 
+      .section-heading-actions p {
+        display: none;
+      }
+
       .service-card,
       .price-card,
-      .craftsmanship-card,
-      .why-pillar-card,
       .case-study-card {
-        flex: 0 0 min(88%, 360px);
-        max-width: min(88%, 360px);
+        flex: 0 0 min(84%, 320px);
+        max-width: min(84%, 320px);
         scroll-snap-align: start;
-        padding: 1.2rem;
+        padding: 0.95rem;
+      }
+
+      .price-value {
+        font-size: 1.65rem;
+      }
+
+      .tier-tagline {
+        font-size: 0.82rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .case-study-card h3,
+      .service-card h3 {
+        font-size: 1.05rem;
+        margin-bottom: 0.35rem;
       }
 
       .service-card {
         min-height: 0;
-      }
-
-      .service-card:not(.mobile-featured-service) {
-        display: none;
       }
 
       .card-feature-list,
@@ -1803,29 +1727,31 @@ import { SiteSettingsService } from './site-settings.service';
       }
 
       .engineering-craftsmanship-section {
+        padding: 1.65rem 1rem;
+      }
+
+      .craft-tabs-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 0.35rem;
+      }
+
+      .craft-tab-btn {
+        flex-shrink: 0;
+        padding: 0.45rem 0.8rem;
+        font-size: 0.78rem;
+      }
+
+      .craft-tab-panel {
+        padding: 1rem;
+      }
+
+      .craft-panel-copy h3 {
+        font-size: 1.04rem;
+      }
+
+      .craft-panel-copy .plain-lang-box {
         display: none;
-      }
-
-      .engineering-craftsmanship-section .text-center-heading,
-      .why-choose-home-section .text-center-heading {
-        margin-bottom: 1.25rem;
-      }
-
-      .engineering-craftsmanship-section .text-center-heading h2,
-      .why-choose-home-section .text-center-heading h2 {
-        font-size: 1.75rem;
-      }
-
-      .craftsmanship-grid {
-        margin-bottom: 1.25rem;
-      }
-
-      .craftsmanship-card h3 {
-        font-size: 1.12rem;
-      }
-
-      .craft-desc {
-        margin-bottom: 0.85rem;
       }
 
       .bento-sprint-widget,
@@ -1834,61 +1760,8 @@ import { SiteSettingsService } from './site-settings.service';
         display: none;
       }
 
-      .craft-points {
-        gap: 0.35rem;
-        margin-bottom: 0.9rem;
-      }
-
-      .plain-language-banner {
-        padding: 1.15rem;
-        gap: 1rem;
-      }
-
-      .banner-left {
-        display: grid;
-        grid-template-columns: 2rem minmax(0, 1fr);
-        align-items: start;
-        gap: 0.65rem;
-        width: 100%;
-        min-width: 0;
-      }
-
-      .banner-left > div {
-        min-width: 0;
-      }
-
-      .banner-left h3 {
-        font-size: 1.05rem;
-      }
-
-      .banner-right,
-      .banner-cta {
-        width: 100%;
-        white-space: normal;
-        text-align: center;
-      }
-
-      .why-choose-home-section {
-        display: none;
-      }
-
       .case-study-card {
         height: auto;
-      }
-
-      .case-study-grid {
-        display: block;
-        overflow: visible;
-        padding: 0;
-      }
-
-      .case-study-card:not(.mobile-featured-case-study) {
-        display: none;
-      }
-
-      .case-study-card.mobile-featured-case-study {
-        width: 100%;
-        max-width: none;
       }
 
       .case-study-summary {
@@ -1913,7 +1786,7 @@ import { SiteSettingsService } from './site-settings.service';
 
       .home-approach {
         display: block;
-        padding: 2.5rem 1.15rem;
+        padding: 1.65rem 1rem;
       }
 
       .home-approach .section-heading {
@@ -1962,11 +1835,26 @@ import { SiteSettingsService } from './site-settings.service';
 export class HomeComponent {
   readonly settings = inject(SiteSettingsService);
   readonly services = serviceDrafts;
-  readonly tiers = packagedTiers;
   readonly caseStudies = caseStudyDrafts;
+  activeCraftTab: 'fintech' | 'architecture' | 'devops' = 'fintech';
+  activeService3d = 'custom-software-development';
+  showAllServices = false;
+  showAllCaseStudies = false;
   private readonly expandedServices = new Set<string>();
-  private readonly expandedTiers = new Set<string>();
   private readonly expandedCaseStudies = new Set<string>();
+
+  get visibleServices() {
+    return this.showAllServices ? this.services : this.services.slice(0, 3);
+  }
+
+  get visibleCaseStudies() {
+    if (this.showAllCaseStudies) {
+      return this.caseStudies;
+    }
+    return this.caseStudies.filter((s) =>
+      ['restaurant-pos-saas', 'fintech-reconciliation-portal', 'logistics-inventory-system'].includes(s.slug),
+    );
+  }
 
   isMobileFeaturedService(slug: string): boolean {
     return ['custom-software-development', 'saas-development', 'spring-boot-apis'].includes(slug);
@@ -1978,14 +1866,6 @@ export class HomeComponent {
 
   toggleServiceDetails(slug: string): void {
     this.toggleExpanded(this.expandedServices, slug);
-  }
-
-  isTierExpanded(id: string): boolean {
-    return this.expandedTiers.has(id);
-  }
-
-  toggleTierDetails(id: string): void {
-    this.toggleExpanded(this.expandedTiers, id);
   }
 
   isCaseStudyExpanded(slug: string): boolean {

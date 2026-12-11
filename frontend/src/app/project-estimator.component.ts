@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { SiteSettingsService } from './site-settings.service';
+import { Estimator3dComponent } from './three/estimator-3d.component';
 
 interface ProjectTypeOption {
   id: string;
@@ -24,9 +25,9 @@ interface FeatureModuleOption {
 @Component({
   selector: 'site-project-estimator',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Estimator3dComponent],
   template: `
-    <div class="estimator-container" id="estimator">
+    <div class="estimator-container" id="estimator" [class.mobile-collapsed]="mobileCollapsible && !mobileExpanded">
       <div class="estimator-header">
         <p class="eyebrow">INSTANT PROJECT ESTIMATOR · TRANSPARENT SCOPE</p>
         <h2>Calculate Your Project Cost &amp; Delivery Timeline</h2>
@@ -35,6 +36,18 @@ interface FeatureModuleOption {
         </p>
       </div>
 
+      @if (mobileCollapsible) {
+        <button
+          type="button"
+          class="mobile-estimator-launcher"
+          [attr.aria-expanded]="mobileExpanded"
+          (click)="mobileExpanded = !mobileExpanded">
+          <span>⚡ {{ mobileExpanded ? 'Hide Cost Calculator' : 'Open 4-Step Cost & Timeline Calculator' }}</span>
+          <span class="launcher-chevron" aria-hidden="true">{{ mobileExpanded ? '−' : '+' }}</span>
+        </button>
+      }
+
+      <div class="estimator-body">
       <!-- Step Navigation Indicator -->
       <div class="estimator-stepper" role="tablist" aria-label="Estimator steps">
         <button type="button" class="step-btn" [class.active]="currentStep === 1" [class.completed]="currentStep > 1" (click)="goToStep(1)">
@@ -57,6 +70,13 @@ interface FeatureModuleOption {
           <span class="step-text">Estimate &amp; Scope</span>
         </button>
       </div>
+
+      <site-estimator-3d
+        [platformIdName]="selectedType?.id || 'custom_web_app'"
+        [platformName]="selectedType?.name || 'Custom Web Application'"
+        [featureNames]="selectedFeatureNames"
+        [timelineId]="selectedTimeline">
+      </site-estimator-3d>
 
       <!-- Step 1: Platform Selection -->
       @if (currentStep === 1) {
@@ -228,6 +248,7 @@ interface FeatureModuleOption {
           }
         </section>
       }
+      </div>
     </div>
   `,
   styles: [`
@@ -235,33 +256,34 @@ interface FeatureModuleOption {
       background: var(--surface, #111625);
       border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
       border-radius: 16px;
-      padding: 2.5rem 2rem;
+      padding: 1.5rem 1.75rem;
       max-width: 1200px;
       width: 100%;
-      margin: 3rem auto;
+      margin: 1.75rem auto;
       box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
     }
     .estimator-header {
       text-align: center;
       max-width: 760px;
-      margin: 0 auto 2.5rem auto;
+      margin: 0 auto 1.25rem auto;
     }
     .estimator-header h2 {
-      font-size: 2rem;
-      margin: 0.5rem 0 1rem 0;
+      font-size: 1.75rem;
+      margin: 0.35rem 0 0.5rem 0;
       color: #fff;
     }
     .estimator-subtitle {
       color: var(--text-muted, #94a3b8);
-      font-size: 1.05rem;
-      line-height: 1.6;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      margin: 0;
     }
     .estimator-stepper {
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 2.5rem;
-      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+      gap: 0.4rem;
       flex-wrap: wrap;
     }
     .step-btn {
@@ -313,27 +335,27 @@ interface FeatureModuleOption {
       background: #3b82f6;
     }
     .step-title {
-      font-size: 1.4rem;
-      margin-bottom: 1.5rem;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
       color: #f1f5f9;
     }
     .step-hint {
       color: var(--text-muted, #94a3b8);
-      margin-top: -0.75rem;
-      margin-bottom: 1.5rem;
-      font-size: 0.95rem;
+      margin-top: -0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
     }
     .options-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2rem;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
     }
     .option-card {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
-      padding: 1.5rem;
+      padding: 1rem 1.05rem;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -351,19 +373,19 @@ interface FeatureModuleOption {
       box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
     }
     .option-icon {
-      font-size: 2rem;
-      margin-bottom: 0.75rem;
+      font-size: 1.55rem;
+      margin-bottom: 0.45rem;
     }
     .option-card h4 {
-      margin: 0 0 0.5rem 0;
-      font-size: 1.15rem;
+      margin: 0 0 0.35rem 0;
+      font-size: 1.02rem;
       color: #fff;
     }
     .option-card p {
       color: var(--text-muted, #94a3b8);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      margin-bottom: 1rem;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      margin-bottom: 0.75rem;
       flex-grow: 1;
     }
     .card-footer-tag {
@@ -423,8 +445,8 @@ interface FeatureModuleOption {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 2rem;
-      padding-top: 1.5rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
     .next-btn {
@@ -632,17 +654,50 @@ interface FeatureModuleOption {
     .wa-button:hover {
       background: #15803d !important;
     }
+    .mobile-estimator-launcher {
+      display: none;
+    }
     @media (max-width: 640px) {
       .estimator-container {
-        padding: 1.15rem 0.9rem;
-        margin: 1.25rem 0;
+        padding: 1rem 0.9rem;
+        margin: 0.85rem 0;
         border-radius: 12px;
       }
+      .estimator-container.mobile-collapsed .estimator-header {
+        margin-bottom: 0.75rem;
+      }
+      .estimator-container.mobile-collapsed .estimator-subtitle,
+      .estimator-container.mobile-collapsed .estimator-body {
+        display: none;
+      }
+      .mobile-estimator-launcher {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.8rem 1rem;
+        border-radius: 10px;
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(2, 132, 199, 0.16));
+        color: #f8fafc;
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .estimator-container:not(.mobile-collapsed) .mobile-estimator-launcher {
+        margin-bottom: 1rem;
+      }
+      .launcher-chevron {
+        font-size: 1.15rem;
+        color: #38bdf8;
+      }
       .estimator-header {
-        margin-bottom: 1.25rem;
+        margin-bottom: 1rem;
       }
       .estimator-header h2 {
-        font-size: 1.55rem;
+        font-size: 1.35rem;
         line-height: 1.2;
       }
       .estimator-subtitle {
@@ -741,6 +796,8 @@ interface FeatureModuleOption {
   `]
 })
 export class ProjectEstimatorComponent {
+  @Input() mobileCollapsible = false;
+  mobileExpanded = false;
   private readonly http = inject(HttpClient);
   readonly settings = inject(SiteSettingsService);
 
@@ -835,6 +892,10 @@ export class ProjectEstimatorComponent {
   selectedFeatures: FeatureModuleOption[] = [this.availableFeatures[0], this.availableFeatures[1]];
   selectedTimeline = 'rapid_mvp';
 
+  get selectedFeatureNames(): string[] {
+    return this.selectedFeatures.map((f) => f.name);
+  }
+
   calculatedMin = 180000;
   calculatedMax = 280000;
   calculatedWeeks = '4–6 Weeks';
@@ -922,13 +983,12 @@ export class ProjectEstimatorComponent {
   get whatsAppEstimatedUrl(): string {
     const typeName = this.selectedType?.name || 'Software Project';
     const featureList = this.selectedFeatures.map(f => f.name).join(', ') || 'Core workflows';
-    const text = encodeURIComponent(
+    return this.settings.buildWhatsAppUrl(
       `Hi, I calculated an estimate for a ${typeName}.\n` +
       `Features: ${featureList}\n` +
       `Estimated budget: ${this.calculatedEstimateText} (${this.calculatedWeeks}).\n` +
       `My name is ${this.leadName || 'a visitor'}. Please share next steps.`
     );
-    return `https://wa.me/917013631398?text=${text}`;
   }
 
   submitEstimateLead(): void {
